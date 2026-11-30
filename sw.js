@@ -1,5 +1,5 @@
 // بيخلّي التطبيق يفتح بسرعة وحتى لو النت ضعيف. البيانات نفسها دايمًا بتيجي من الشيت.
-const CACHE = 'truck-v2';
+const CACHE = 'truck-v3';
 const SHELL = ['./', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // طلبات الشيت ما تتخزنش
   if (e.request.mode === 'navigate') {
     // الصفحة: من النت الأول علشان التحديثات توصل، ولو مفيش نت من المحفوظ
-    e.respondWith(fetch(e.request).then(r => {
+    e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).then(r => {
       const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r;
     }).catch(() => caches.match('./index.html')));
     return;
