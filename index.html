@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b4fa3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حساب العربية النقل">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>حساب العربية النقل</title>
+<style>html,body{background:#0b4fa3}</style>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#0b4fa3; --blue2:#1565c0; --bg:#eef3fa; --card:#fff; --ink:#14213d; --muted:#6b7a90;
+    --green:#0f9d58; --red:#d93025; --amber:#f29900; --line:#e3e9f2; --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;color:var(--ink);font-family:'Cairo',Tahoma,sans-serif;font-size:16px}
+  button,input,textarea{font-family:inherit;font-size:16px}
+  body.ready{background:var(--bg)}
+  .hidden{display:none!important}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 110px}
+
+  /* الدخول */
+  #login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;
+    background:linear-gradient(160deg,#0b4fa3,#1976d2)}
+  #login .box{background:#fff;border-radius:22px;padding:28px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+  #login .truck{font-size:56px;line-height:1}
+  #login h1{margin:8px 0 2px;font-size:22px}
+  #login p{margin:0 0 18px;color:var(--muted);font-size:14px}
+  .pin{width:100%;text-align:center;letter-spacing:10px;font-size:26px;padding:12px;border:2px solid var(--line);border-radius:14px;outline:none}
+  .pin:focus{border-color:var(--blue2)}
+  .btn{border:0;border-radius:14px;padding:13px 16px;font-weight:700;cursor:pointer;width:100%}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.ghost{background:#eaf1fb;color:var(--blue)}
+  .btn.danger{background:#fde8e6;color:var(--red)}
+  .btn:disabled{opacity:.5}
+  .err{color:var(--red);font-size:14px;min-height:22px;margin-top:8px}
+
+  /* الهيدر */
+  header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+  header .t{flex:1}
+  header .t b{display:block;font-size:18px}
+  header .t small{opacity:.85;font-size:13px}
+  .icon-btn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;width:42px;height:42px;font-size:19px;cursor:pointer}
+
+  /* كارت الحساب */
+  .net{margin-top:14px;border-radius:20px;padding:18px;color:#fff;box-shadow:0 8px 24px rgba(11,79,163,.18)}
+  .net.pos{background:linear-gradient(135deg,#0f9d58,#34a853)}
+  .net.neg{background:linear-gradient(135deg,#c5221f,#e8453c)}
+  .net.zero{background:linear-gradient(135deg,#455a64,#607d8b)}
+  .net .lbl{font-size:15px;opacity:.95}
+  .net .amt{font-size:38px;font-weight:800;line-height:1.25}
+  .net .sub{font-size:13px;opacity:.9}
+  .card{background:var(--card);border-radius:var(--r);padding:14px 16px;margin-top:12px;box-shadow:0 2px 10px rgba(20,33,61,.05)}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:15px}
+  .row+.row{border-top:1px dashed var(--line)}
+  .row .k{color:var(--muted)}
+  .row .v{font-weight:700;direction:ltr}
+  .row.total .k,.row.total .v{color:var(--ink);font-weight:800}
+  .plus{color:var(--green)} .minus{color:var(--red)}
+  .hint{font-size:12px;color:var(--muted)}
+
+  /* الأزرار الكبيرة */
+  .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .act{border:0;border-radius:18px;background:#fff;padding:14px 6px;box-shadow:0 2px 10px rgba(20,33,61,.07);cursor:pointer;font-weight:700;color:var(--ink)}
+  .act span{display:block;font-size:30px;margin-bottom:2px}
+  .act.w{border-bottom:4px solid var(--green)} .act.e{border-bottom:4px solid var(--amber)} .act.t{border-bottom:4px solid var(--blue2)}
+
+  h3{margin:20px 4px 6px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+  h3 small{color:var(--muted);font-weight:600}
+  .item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:11px 12px;margin-top:8px}
+  .item .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+  .ic.w{background:#e6f4ea} .ic.e{background:#fef3e0} .ic.t{background:#e8f0fe} .ic.c{background:#eceff1}
+  .item .tx{flex:1;min-width:0}
+  .item .tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .tx small{color:var(--muted);font-size:12.5px}
+  .item .am{font-weight:800;direction:ltr;white-space:nowrap}
+  .del{background:none;border:0;color:#b0b8c4;font-size:20px;padding:4px 6px;cursor:pointer}
+  .empty{text-align:center;color:var(--muted);padding:26px 10px}
+  .banner{background:#fff8e1;border:1px solid #ffe08a;border-radius:var(--r);padding:14px;margin-top:12px}
+  .banner b{display:block;margin-bottom:4px}
+  .foot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .foot .full{grid-column:1/-1}
+
+  /* الشيت اللي بيطلع من تحت */
+  .overlay{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px 22px;max-height:92vh;overflow:auto;animation:up .22s ease}
+  .overlay.center{align-items:center;padding:18px}
+  .overlay.center .sheet{border-radius:20px}
+  @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .sheet h2{margin:0 0 12px;font-size:19px}
+  label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 5px;font-weight:600}
+  .in{width:100%;padding:12px;border:2px solid var(--line);border-radius:12px;outline:none;background:#fff}
+  .in:focus{border-color:var(--blue2)}
+  .in.big{font-size:24px;font-weight:800;text-align:center;direction:ltr}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .seg button.on{border-color:var(--blue);background:#e8f0fe;color:var(--blue)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:1.5px solid var(--line);background:#f7f9fc;border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .chip small{opacity:.7;margin-right:4px}
+  .preview{margin-top:14px;padding:10px 12px;border-radius:12px;background:#f3f6fb;font-size:14px;text-align:center}
+  .btns{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:16px}
+
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#14213d;color:#fff;padding:11px 18px;border-radius:12px;z-index:50;font-size:15px;max-width:90%;text-align:center}
+  #loader{position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:40;display:flex;align-items:center;justify-content:center}
+  .spin{width:44px;height:44px;border:4px solid #cfe0f7;border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* ===== الانترو: العربية داخلة ===== */
+  #splash{position:fixed;inset:0;z-index:100;background:#0b4fa3;overflow:hidden;color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease,transform .45s ease}
+  #splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+  #splash .sun{position:absolute;top:12%;left:14%;width:90px;height:90px;border-radius:50%;background:#f9c74f;opacity:.9;
+    animation:sunUp 1.2s ease-out both}
+  #splash .cloud{position:absolute;height:22px;border-radius:20px;background:rgba(255,255,255,.18);animation:cloud 9s linear infinite}
+  #splash .c1{top:20%;width:120px;right:-130px}
+  #splash .c2{top:30%;width:80px;right:-90px;animation-duration:13s;animation-delay:-4s}
+  #splash .ground{position:absolute;left:0;right:0;top:calc(58% + 34px);bottom:0;background:#0a458f}
+  #splash .road{position:absolute;left:0;right:0;top:58%;height:34px;background:#08386f;border-top:3px solid #3b7bd0;overflow:hidden}
+  #splash .road::after{content:"";position:absolute;left:0;right:0;top:15px;height:4px;
+    background:repeating-linear-gradient(90deg,#fff 0 34px,transparent 34px 70px);opacity:.75;
+    animation:roadMove .35s linear 6}
+  #splash .truck{position:absolute;bottom:calc(42% - 13px);left:50%;width:min(300px,78vw);transform:translateX(-50%);
+    animation:truckIn 2.1s cubic-bezier(.3,.55,.25,1) both}
+  #splash .txt{position:absolute;left:0;right:0;top:calc(58% + 64px);display:flex;flex-direction:column;align-items:center;text-align:center}
+  #splash .truck svg{display:block;width:100%;height:auto;animation:bump .22s ease-in-out 9}
+  #splash .wheel{transform-box:fill-box;transform-origin:center;animation:spin .3s linear 7}
+  #splash .light{opacity:0;animation:flash .5s ease-in-out 2.1s 2}
+  #splash .dust{position:absolute;bottom:8px;left:-10px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.55);
+    opacity:0;animation:dust .9s ease-out forwards}
+  #splash .d1{animation-delay:1.75s}#splash .d2{animation-delay:1.85s;left:-26px;bottom:14px;width:12px;height:12px}
+  #splash .d3{animation-delay:1.92s;left:-4px;bottom:20px;width:10px;height:10px}
+  #splash .beep{position:absolute;right:-6px;top:-30px;background:#fff;color:#0b4fa3;font-weight:800;font-size:15px;
+    padding:4px 12px;border-radius:14px 14px 14px 2px;opacity:0;transform:scale(.4);transform-origin:bottom left;
+    animation:pop .45s cubic-bezier(.3,1.6,.5,1) 2.2s forwards}
+  #splash h1{margin:6px 0 4px;font-size:28px;font-weight:800;opacity:0;transform:translateY(16px);animation:rise .6s ease 2.25s forwards}
+  #splash .greet{font-size:17px;opacity:0;transform:translateY(12px);animation:rise .6s ease 2.5s forwards}
+  #splash .dots{margin-top:18px;display:flex;gap:7px;opacity:0;animation:rise .4s ease 2.75s forwards}
+  #splash .dots i{width:9px;height:9px;border-radius:50%;background:#fff;animation:dot 1s ease-in-out infinite}
+  #splash .dots i:nth-child(2){animation-delay:.15s}#splash .dots i:nth-child(3){animation-delay:.3s}
+  #splash .skip{position:absolute;bottom:28px;font-size:13px;opacity:0;animation:rise .4s ease 2.9s forwards}
+  #splash .skip span{opacity:.65}
+  @keyframes truckIn{0%{transform:translateX(calc(-50% - 110vw))}80%{transform:translateX(calc(-50% + 12px))}91%{transform:translateX(calc(-50% - 4px))}100%{transform:translateX(-50%)}}
+  @keyframes bump{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes roadMove{to{background-position:-70px 0}}
+  @keyframes flash{0%,100%{opacity:0}50%{opacity:1}}
+  @keyframes dust{0%{opacity:.8;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(-40px,-18px) scale(2.2)}}
+  @keyframes pop{to{opacity:1;transform:scale(1)}}
+  @keyframes rise{to{opacity:1;transform:none}}
+  @keyframes sunUp{from{transform:translateY(60px);opacity:0}}
+  @keyframes cloud{to{transform:translateX(-140vw)}}
+  @keyframes dot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-7px);opacity:1}}
+  @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<!-- الانترو -->
+<div id="splash" onclick="skipSplash()">
+  <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+  <div class="ground"></div>
+  <div class="road"></div>
+  <div class="truck">
+      <div class="beep">بيب بيب!</div>
+      <svg viewBox="10 62 182 92" aria-hidden="true">
+        <rect x="20" y="118" width="152" height="7" rx="2" fill="#9fc3f0"/>
+        <rect x="20" y="104" width="114" height="12" rx="2" fill="#fff"/>
+        <rect x="22" y="90" width="5" height="14" fill="#fff"/>
+        <rect x="52" y="94" width="4" height="10" fill="#fff"/>
+        <rect x="82" y="94" width="4" height="10" fill="#fff"/>
+        <rect x="112" y="94" width="4" height="10" fill="#fff"/>
+        <path d="M138 122 L138 82 Q138 74 146 74 L164 74 Q170 74 173 80 L182 98 L182 122 Z" fill="#fff"/>
+        <path d="M146 82 L163 82 L170 98 L146 98 Z" fill="#0b4fa3"/>
+        <rect x="176" y="108" width="6" height="6" rx="1" fill="#f9c74f"/>
+        <path class="light" d="M183 106 L192 100 L192 122 L183 116 Z" fill="#fff3b0"/>
+        <g class="wheel"><circle cx="42" cy="130" r="12" fill="#14213d" stroke="#fff" stroke-width="3"/><path d="M42 121v18M33 130h18" stroke="#fff" stroke-width="2.5"/></g>
+        <g class="wheel"><circle cx="70" cy="130" r="12" fill="#14213d" stroke="#fff" stroke-width="3"/><path d="M70 121v18M61 130h18" stroke="#fff" stroke-width="2.5"/></g>
+        <g class="wheel"><circle cx="160" cy="130" r="12" fill="#14213d" stroke="#fff" stroke-width="3"/><path d="M160 121v18M151 130h18" stroke="#fff" stroke-width="2.5"/></g>
+      </svg>
+      <span class="dust d1"></span><span class="dust d2"></span><span class="dust d3"></span>
+  </div>
+  <div class="txt">
+    <h1>حساب العربية النقل</h1>
+    <div class="greet" id="spGreet">يلا بينا</div>
+    <div class="dots"><i></i><i></i><i></i></div>
+  </div>
+  <div class="skip"><span>اضغط في أي حتة للدخول</span></div>
+</div>
+<script>
+  (function(){try{var n=localStorage.getItem('truck_name');if(n){var h=new Date().getHours();
+    document.getElementById('spGreet').textContent=(h<12?'صباح الخير يا ':'مساء الخير يا ')+n;}}catch(e){}})();
+</script>
+
+
+<!-- شاشة الدخول -->
+<section id="login">
+  <div class="box">
+    <div class="truck">🚚</div>
+    <h1>حساب العربية</h1>
+    <p>اكتب الرقم السري بتاعك</p>
+    <input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="10">
+    <div class="err" id="loginErr"></div>
+    <button class="btn primary" id="loginBtn" onclick="login(null)">دخول</button>
+  </div>
+</section>
+
+<!-- الشاشة الرئيسية -->
+<section id="main" class="hidden">
+  <header>
+    <div class="t"><b id="hTruck">العربية</b><small id="hRole"></small></div>
+    <button class="icon-btn" onclick="refresh()" aria-label="تحديث">⟳</button>
+    <button class="icon-btn" onclick="logout()" aria-label="خروج">⎋</button>
+  </header>
+  <div class="wrap">
+    <div id="importBox"></div>
+    <div id="netCard"></div>
+    <div class="card" id="breakdown"></div>
+    <div class="actions">
+      <button class="act w" onclick="openForm('شغل')"><span>🚚</span>شغل</button>
+      <button class="act e" onclick="openForm('مصروف')"><span>⛽</span>مصروف</button>
+      <button class="act t" onclick="openForm('تسليم فلوس')"><span>🔁</span>تسليم فلوس</button>
+    </div>
+    <h3>حركات التصفية الحالية <small id="cnt"></small></h3>
+    <div id="list"></div>
+    <div class="foot">
+      <button class="btn ghost" onclick="shareWa()">مشاركة واتساب</button>
+      <button class="btn ghost" onclick="openHistory()">التصفيات القديمة</button>
+      <button class="btn primary full" id="closeBtn" onclick="openClose()">✔ تصفية الحساب</button>
+    </div>
+  </div>
+</section>
+
+<!-- التصفيات القديمة -->
+<section id="history" class="hidden">
+  <header>
+    <button class="icon-btn" onclick="backFromHistory()" aria-label="رجوع">→</button>
+    <div class="t"><b id="histTitle">التصفيات القديمة</b><small id="histSub"></small></div>
+  </header>
+  <div class="wrap" id="histBody"></div>
+</section>
+
+<div id="overlay" class="overlay hidden" onclick="if(event.target===this)closeOverlay()"><div class="sheet" id="sheet"></div></div>
+<div id="loader" class="hidden"><div class="spin"></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+const T_WORK='شغل', T_EXP='مصروف', T_TR='تسليم فلوس', T_CARRY='رصيد سابق';
+const P_OWNER='المالك', P_DRIVER='السواق';
+const TR_D2O='من السواق للمالك', TR_O2D='من المالك للسواق';
+const S={pin:'', st:null, form:null, histView:'list'};
+
+/* ---------- أدوات ---------- */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function iso(s){return String(s==null?'':s).replace(/\d+(?:[-\/.]\d+)+/g,m=>'\u2066'+m+'\u2069')}
+function bd(s){return iso(esc(s))}
+function fmt(n){n=Number(n)||0;return Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2})}
+function r2(n){return Math.round(n*100)/100}
+function arMsg(e){
+  let m=(e&&e.message)?e.message:String(e||'');
+  m=m.replace(/^(Error|Exception)\s*:\s*/i,'').trim();
+  if(!m||/[a-zA-Z]/.test(m)) return 'حصلت مشكلة في الاتصال، اتأكد من النت وجرّب تاني';
+  return m;
+}
+const API_URL='https://script.google.com/macros/s/AKfycbzFcwKdcUgZIy89A7rXOM02D9lR-LSqOeV_D4BtBJwtbETciv2f1Aqx3lpZYUf8Br0v/exec';
+async function call(fn,...args){
+  let r,j;
+  try{
+    r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})});
+  }catch(e){throw 'مفيش نت أو الاتصال ضعيف، جرّب تاني'}
+  try{j=await r.json()}catch(e){throw 'السيرفر مش بيرد دلوقتي، جرّب تاني بعد شوية'}
+  if(!j||!j.ok) throw arMsg({message:(j&&j.error)||''});
+  return j.data;
+}
+function loading(on){$('loader').classList.toggle('hidden',!on)}
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),2600)}
+function store(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function nm(p){const s=S.st.settings;return p===P_DRIVER?s.driver:s.owner}
+function dateAr(d){if(!d)return'';const p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+
+/* ---------- الدخول ---------- */
+async function login(auto,quiet){
+  const pin=auto||$('pin').value.trim();
+  $('loginErr').textContent='';
+  if(!pin){$('loginErr').textContent='اكتب الرقم السري';return}
+  if(!quiet) loading(true);
+  try{
+    const st=await call('api_login',pin);
+    S.pin=pin; store('truck_pin',pin);
+    apply(st);
+    store('truck_name',st.role==='owner'?st.settings.owner:st.settings.driver);
+    $('login').classList.add('hidden'); $('main').classList.remove('hidden');
+  }catch(e){
+    $('loginErr').textContent=e;
+    if(auto&&e==='الرقم السري غلط') store('truck_pin',null);
+    else if(auto) $('pin').value=auto;
+  }finally{loading(false)}
+}
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login(null)});
+function logout(){
+  confirmBox('تسجيل خروج','هتحتاج تكتب الرقم السري تاني المرة الجاية.','خروج',()=>{
+    store('truck_pin',null);store('truck_name',null);S.pin='';S.st=null;$('pin').value='';
+    $('main').classList.add('hidden');$('history').classList.add('hidden');$('login').classList.remove('hidden');
+  },true);
+}
+async function refresh(){
+  loading(true);
+  try{apply(await call('api_state',S.pin));toast('اتحدّث ✓')}catch(e){toast(e)}finally{loading(false)}
+}
+
+/* ---------- العرض ---------- */
+function apply(st){
+  S.st=st;
+  const s=st.settings, m=st.summary, owner=st.role==='owner';
+  $('hTruck').textContent=s.truck;
+  $('hRole').textContent=owner?('دخلت كـ '+s.owner+' (المالك)'):('دخلت كـ '+s.driver+' (السواق)');
+  $('closeBtn').classList.toggle('hidden',!owner);
+
+  $('importBox').innerHTML=st.canImport?`<div class="banner"><b>📥 عندك بيانات قديمة في نفس الشيت</b>
+    <div class="hint">التصفيات والإيرادات والمصروفات اللي كنت بتسجلها قبل كده. تقدر تنقلها للتطبيق مرة واحدة علشان تبان في التصفيات القديمة.</div>
+    <button class="btn ghost" style="margin-top:10px" onclick="doImport()">انقل البيانات القديمة</button></div>`:'';
+
+  const cls=m.net>0?'pos':(m.net<0?'neg':'zero');
+  const lbl=m.net>0?`${esc(s.driver)} ليه عند ${esc(s.owner)}`:(m.net<0?`${esc(s.driver)} عليه لـ ${esc(s.owner)}`:'خالصين ✓');
+  $('netCard').innerHTML=`<div class="net ${cls}"><div class="lbl">${lbl}</div>
+    <div class="amt">${m.net===0?'0':fmt(m.net)} <small style="font-size:18px">ج</small></div>
+    <div class="sub">${m.count?`من ${dateAr(m.from)} لـ ${dateAr(m.to)} · ${m.count} حركة`:'لسه مفيش حركات في التصفية دي'}</div></div>`;
+
+  const rows=[];
+  rows.push(['إجمالي الشغل',fmt(m.total),'',`مع ${esc(s.owner)} ${fmt(m.workOwner)} · مع ${esc(s.driver)} ${fmt(m.workDriver)}`]);
+  rows.push([`نصيب ${esc(s.driver)} (الإجمالي ÷ ${s.div})`,fmt(m.share),'plus']);
+  rows.push([`+ مصاريف دفعها ${esc(s.driver)}`,fmt(m.expDriver),'plus']);
+  rows.push([`− فلوس شغل مع ${esc(s.driver)}`,fmt(m.workDriver),'minus']);
+  if(m.d2o) rows.push([`+ ${esc(s.driver)} سلّم لـ ${esc(s.owner)}`,fmt(m.d2o),'plus']);
+  if(m.o2d) rows.push([`− ${esc(s.owner)} ادّى لـ ${esc(s.driver)}`,fmt(m.o2d),'minus']);
+  if(m.carry) rows.push([m.carry>0?'+ رصيد سابق ليه':'− رصيد سابق عليه',fmt(m.carry),m.carry>0?'plus':'minus']);
+  let html=rows.map(r=>`<div class="row"><div><div class="k">${r[0]}</div>${r[3]?`<div class="hint">${r[3]}</div>`:''}</div><div class="v ${r[2]}">${r[1]}</div></div>`).join('');
+  html+=`<div class="row total"><div class="k">= الصافي ${m.net>0?'ليه':(m.net<0?'عليه':'')}</div><div class="v ${m.net>0?'plus':(m.net<0?'minus':'')}">${fmt(m.net)}</div></div>`;
+  if(owner){
+    html+=`<div class="row"><div class="k">مصاريف دفعها ${esc(s.owner)}</div><div class="v">${fmt(m.expOwner)}</div></div>`;
+    html+=`<div class="row"><div><div class="k">صافي ${esc(s.owner)}</div><div class="hint">الشغل − نصيب السواق − كل المصاريف</div></div><div class="v ${m.ownerProfit<0?'minus':''}">${m.ownerProfit<0?'-':''}${fmt(m.ownerProfit)}</div></div>`;
+  }
+  $('breakdown').innerHTML=html;
+
+  $('cnt').textContent=st.entries.length?st.entries.length+' حركة':'';
+  $('list').innerHTML=st.entries.length?st.entries.map(e=>itemHtml(e,true)).join(''):'<div class="empty">مفيش حركات لسه.<br>ابدأ بزرار «شغل» أو «مصروف».</div>';
+}
+
+function itemHtml(e,canDel){
+  const s=S.st.settings, owner=S.st.role==='owner';
+  let ic='w',em='🚚',title=e.note,sub='',amt=fmt(e.amount),col='';
+  if(e.type===T_WORK){sub='الفلوس مع '+nm(e.party);col='plus'}
+  else if(e.type===T_EXP){ic='e';em='⛽';title=e.cat+(e.note?' · '+e.note:'');sub='دفعه '+nm(e.party);col='minus'}
+  else if(e.type===T_TR){ic='t';em='🔁';title=e.party===TR_D2O?`${s.driver} سلّم لـ ${s.owner}`:`${s.owner} ادّى لـ ${s.driver}`;sub=e.note||'تسليم فلوس'}
+  else if(e.type===T_CARRY){ic='c';em='📌';title=e.note||'رصيد سابق';sub=e.amount>0?'ليه':'عليه';col=e.amount>0?'plus':'minus'}
+  const allowed=canDel&&(owner||(e.by===P_DRIVER&&e.type!==T_CARRY));
+  return `<div class="item"><div class="ic ${ic}">${em}</div><div class="tx"><b>${bd(title)}</b>
+    <small>${dateAr(e.date)} · ${bd(sub)}</small></div><div class="am ${col}">${amt}</div>
+    ${allowed?`<button class="del" aria-label="مسح" onclick="askDelete('${esc(e.id)}')">✕</button>`:''}</div>`;
+}
+
+/* ---------- نموذج الإضافة ---------- */
+function openForm(type){
+  S.form={type,party:'',cat:'',note:'',amount:'',date:S.st.today};
+  renderForm();
+  $('overlay').classList.remove('center');
+  $('overlay').classList.remove('hidden');
+}
+function renderForm(){
+  const f=S.form, s=S.st.settings;
+  let h='';
+  if(f.type===T_WORK){
+    h+='<h2>🚚 شغل جديد</h2>';
+    if(S.st.suggestions.length){
+      h+='<label class="f">اختيار سريع</label><div class="chips">'+S.st.suggestions.map((g,i)=>
+        `<button class="chip ${f.note===g.note?'on':''}" onclick="pickSug(${i})">${esc(g.note)}<small>${fmt(g.amount)}</small></button>`).join('')+'</div>';
+    }
+    h+=`<label class="f">البيان</label><input class="in" id="fNote" placeholder="مثلاً: نقلة ام شروق" value="${esc(f.note)}" oninput="S.form.note=this.value">`;
+    h+=amountField();
+    h+=`<label class="f">الفلوس مع مين؟</label><div class="seg">
+      <button class="${f.party===P_OWNER?'on':''}" onclick="setParty('${P_OWNER}')">${esc(s.owner)} (المالك)</button>
+      <button class="${f.party===P_DRIVER?'on':''}" onclick="setParty('${P_DRIVER}')">${esc(s.driver)} (السواق)</button></div>`;
+  }else if(f.type===T_EXP){
+    h+='<h2>⛽ مصروف</h2><label class="f">البند</label><div class="chips">'+s.cats.map(c=>
+      `<button class="chip ${f.cat===c?'on':''}" onclick="setCat(this.textContent)">${esc(c)}</button>`).join('')+'</div>';
+    h+=amountField();
+    h+=`<label class="f">مين اللي دفع؟</label><div class="seg">
+      <button class="${f.party===P_DRIVER?'on':''}" onclick="setParty('${P_DRIVER}')">${esc(s.driver)} (السواق)</button>
+      <button class="${f.party===P_OWNER?'on':''}" onclick="setParty('${P_OWNER}')">${esc(s.owner)} (المالك)</button></div>`;
+    h+=`<label class="f">ملاحظة (اختياري)</label><input class="in" id="fNote" placeholder="مثلاً: فلتر جاز + مصنعية" value="${esc(f.note)}" oninput="S.form.note=this.value">`;
+  }else{
+    h+='<h2>🔁 تسليم فلوس</h2><label class="f">الفلوس راحت من مين لمين؟</label><div class="seg">'+
+      `<button class="${f.party===TR_D2O?'on':''}" onclick="setParty('${TR_D2O}')">${esc(s.driver)} سلّم لـ ${esc(s.owner)}</button>`+
+      `<button class="${f.party===TR_O2D?'on':''}" onclick="setParty('${TR_O2D}')">${esc(s.owner)} ادّى لـ ${esc(s.driver)}</button></div>`;
+    h+=amountField();
+    h+=`<label class="f">ملاحظة (اختياري)</label><input class="in" id="fNote" placeholder="مثلاً: تسوية الأسبوع / سلفة" value="${esc(f.note)}" oninput="S.form.note=this.value">`;
+  }
+  h+=`<label class="f">التاريخ</label><input class="in" type="date" id="fDate" max="${S.st.today}" value="${esc(f.date)}" onchange="S.form.date=this.value">`;
+  h+=`<div class="preview" id="prev"></div>`;
+  h+=`<div class="btns"><button class="btn primary" onclick="saveForm()">حفظ</button><button class="btn ghost" onclick="closeOverlay()">إلغاء</button></div>`;
+  $('sheet').innerHTML=h;
+  updatePreview();
+}
+function amountField(){
+  return `<label class="f">المبلغ</label><input class="in big" id="fAmt" type="number" inputmode="decimal" min="0" placeholder="0" value="${esc(S.form.amount)}" oninput="S.form.amount=this.value;updatePreview()">`;
+}
+function setParty(p){S.form.party=p;renderForm()}
+function setCat(c){S.form.cat=c;renderForm()}
+function pickSug(i){const g=S.st.suggestions[i];Object.assign(S.form,{note:g.note,amount:String(g.amount),party:g.party});renderForm()}
+
+function delta(f){
+  const a=Number(f.amount)||0, div=S.st.settings.div;
+  if(!a||!f.party) return null;
+  if(f.type===T_WORK) return f.party===P_DRIVER? a/div-a : a/div;
+  if(f.type===T_EXP) return f.party===P_DRIVER? a : 0;
+  return f.party===TR_D2O? a : -a;
+}
+function netText(n){const s=S.st.settings;n=r2(n);return n>0?`${s.driver} ليه ${fmt(n)} ج`:(n<0?`${s.driver} عليه ${fmt(n)} ج`:'خالصين')}
+function updatePreview(){
+  const d=delta(S.form), el=$('prev'); if(!el) return;
+  if(d===null){el.textContent='اكتب المبلغ واختار الطرف علشان تشوف الحساب بعد التسجيل';return}
+  el.innerHTML='بعد التسجيل: <b>'+esc(netText(S.st.summary.net+d))+'</b>';
+}
+async function saveForm(){
+  const f=S.form;
+  const n=document.getElementById('fNote'); if(n) f.note=n.value;
+  f.amount=$('fAmt').value; f.date=$('fDate').value||S.st.today;
+  if(f.type===T_WORK&&!f.note.trim()) return toast('اكتب بيان النقلة');
+  if(f.type===T_EXP&&!f.cat) return toast('اختار بند المصروف');
+  if(!(Number(f.amount)>0)) return toast('اكتب المبلغ');
+  if(!f.party) return toast(f.type===T_WORK?'اختار الفلوس مع مين':(f.type===T_EXP?'اختار مين اللي دفع':'اختار الفلوس راحت لمين'));
+  loading(true);
+  try{
+    const st=await call('api_add',S.pin,{type:f.type,amount:f.amount,party:f.party,cat:f.cat,note:f.note,date:f.date});
+    apply(st); closeOverlay(); toast('اتسجل ✓');
+  }catch(e){toast(e)}finally{loading(false)}
+}
+
+/* ---------- مسح ---------- */
+function askDelete(id){
+  const e=S.st.entries.find(x=>x.id===id); if(!e) return;
+  confirmBox('مسح الحركة؟',`${esc(e.type)} · ${fmt(e.amount)} ج · ${dateAr(e.date)}`,'امسح',async()=>{
+    loading(true);
+    try{apply(await call('api_delete',S.pin,id));toast('اتمسحت')}catch(err){toast(err)}finally{loading(false)}
+  },true);
+}
+
+/* ---------- التصفية ---------- */
+function openClose(){
+  const st=S.st, m=st.summary, s=st.settings;
+  if(!m.count) return toast('مفيش حركات جديدة تتصفى');
+  const carry=m.net===0?'الحساب خالص، التصفية الجاية هتبدأ من صفر.':
+    `الصافي (${esc(netText(m.net))}) هيترحّل كرصيد سابق في التصفية الجاية. لو اتسلّم دلوقتي سجّله الأول من «تسليم فلوس».`;
+  $('sheet').innerHTML=`<h2>✔ تصفية الحساب</h2>
+    <div class="card" style="margin:0;background:#f3f6fb;box-shadow:none">
+      <div class="row"><span class="k">إجمالي الشغل</span><span class="v">${fmt(m.total)}</span></div>
+      <div class="row"><span class="k">نصيب ${esc(s.driver)}</span><span class="v">${fmt(m.share)}</span></div>
+      <div class="row total"><span class="k">الصافي</span><span class="v">${esc(netText(m.net))}</span></div></div>
+    <p class="hint" style="font-size:14px">${carry}</p>
+    <label class="f">اسم التصفية</label><input class="in" id="cName" value="${esc(st.nextName)}">
+    <label class="f">ملاحظات (اختياري)</label><input class="in" id="cNotes">
+    <div class="btns"><button class="btn primary" onclick="doClose()">اقفل التصفية</button><button class="btn ghost" onclick="closeOverlay()">إلغاء</button></div>`;
+  $('overlay').classList.add('center');$('overlay').classList.remove('hidden');
+}
+async function doClose(){
+  const name=$('cName').value.trim(), notes=$('cNotes').value.trim();
+  if(!name) return toast('اكتب اسم التصفية');
+  loading(true);
+  try{const st=await call('api_close',S.pin,name,notes);apply(st);closeOverlay();toast('اتقفلت تصفية '+iso(name)+' ✓')}
+  catch(e){toast(e)}finally{loading(false)}
+}
+
+/* ---------- الاستيراد ---------- */
+function doImport(){
+  confirmBox('نقل البيانات القديمة','هيتنقل كل اللي في تابات التصفيات والإيرادات والمصروفات للتطبيق كتصفيات مقفولة. التابات القديمة مش هتتلمس.','انقل',async()=>{
+    loading(true);
+    try{const st=await call('api_import',S.pin);apply(st);toast(`اتنقل ${st.imported.count} حركة في ${st.imported.stls} تصفية ✓`)}
+    catch(e){toast(e)}finally{loading(false)}
+  });
+}
+
+/* ---------- التصفيات القديمة ---------- */
+async function openHistory(){
+  loading(true);
+  try{
+    const list=await call('api_history',S.pin);
+    $('main').classList.add('hidden');$('history').classList.remove('hidden');
+    S.histView='list';
+    $('histTitle').textContent='التصفيات القديمة';$('histSub').textContent=list.length?list.length+' تصفية':'';
+    $('histBody').innerHTML=list.length?list.map(x=>`<div class="item" onclick="openStl(${x.no})" style="cursor:pointer">
+      <div class="ic c">🧾</div><div class="tx"><b>${bd(x.name)}</b><small>${dateAr(x.date)} · شغل ${fmt(x.total)}</small></div>
+      <div class="am ${x.net>0?'plus':(x.net<0?'minus':'')}">${x.net===0?'خالص':(x.net>0?'ليه ':'عليه ')+fmt(x.net)}</div></div>`).join('')
+      :'<div class="empty">مفيش تصفيات مقفولة لسه</div>';
+    window.scrollTo(0,0);
+  }catch(e){toast(e)}finally{loading(false)}
+}
+async function openStl(no){
+  loading(true);
+  try{
+    const d=await call('api_settlement',S.pin,no), m=d.summary, s=S.st.settings;
+    S.histView='one';
+    $('histTitle').textContent='تصفية '+iso(d.info.name);$('histSub').textContent=dateAr(d.info.date);
+    let h=`<div class="card">
+      <div class="row"><span class="k">إجمالي الشغل</span><span class="v">${fmt(m.total)}</span></div>
+      <div class="row"><span class="k">نصيب ${esc(s.driver)}</span><span class="v plus">${fmt(m.share)}</span></div>
+      <div class="row"><span class="k">+ مصاريف دفعها ${esc(s.driver)}</span><span class="v plus">${fmt(m.expDriver)}</span></div>
+      <div class="row"><span class="k">− فلوس شغل معاه</span><span class="v minus">${fmt(m.workDriver)}</span></div>
+      ${m.d2o?`<div class="row"><span class="k">+ سلّم لـ ${esc(s.owner)}</span><span class="v plus">${fmt(m.d2o)}</span></div>`:''}
+      ${m.o2d?`<div class="row"><span class="k">− خد من ${esc(s.owner)}</span><span class="v minus">${fmt(m.o2d)}</span></div>`:''}
+      ${m.carry?`<div class="row"><span class="k">رصيد سابق</span><span class="v">${m.carry<0?'-':''}${fmt(m.carry)}</span></div>`:''}
+      <div class="row total"><span class="k">الصافي</span><span class="v">${esc(netText(m.net))}</span></div>
+      ${d.info.notes?`<div class="hint" style="margin-top:6px">${bd(d.info.notes)}</div>`:''}</div>`;
+    h+=d.entries.map(e=>itemHtml(e,false)).join('');
+    $('histBody').innerHTML=h; window.scrollTo(0,0);
+  }catch(e){toast(e)}finally{loading(false)}
+}
+function backFromHistory(){
+  if(S.histView==='one') return openHistory();
+  $('history').classList.add('hidden');$('main').classList.remove('hidden');
+}
+
+/* ---------- واتساب ---------- */
+function shareWa(){
+  const st=S.st, m=st.summary, s=st.settings;
+  let t=`🚚 حساب ${s.truck}\n`;
+  if(m.count) t+=`من ${dateAr(m.from)} لـ ${dateAr(m.to)}\n`;
+  t+=`\nإجمالي الشغل: ${fmt(m.total)} (مع ${s.owner} ${fmt(m.workOwner)} / مع ${s.driver} ${fmt(m.workDriver)})`;
+  t+=`\nنصيب ${s.driver} (÷${s.div}): ${fmt(m.share)}`;
+  t+=`\n+ مصاريف دفعها ${s.driver}: ${fmt(m.expDriver)}`;
+  t+=`\n− فلوس شغل مع ${s.driver}: ${fmt(m.workDriver)}`;
+  if(m.d2o) t+=`\n+ سلّم لـ ${s.owner}: ${fmt(m.d2o)}`;
+  if(m.o2d) t+=`\n− خد من ${s.owner}: ${fmt(m.o2d)}`;
+  if(m.carry) t+=`\nرصيد سابق: ${m.carry<0?'-':''}${fmt(m.carry)}`;
+  t+=`\n\n✅ الصافي: ${netText(m.net)}`;
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+
+/* ---------- نافذة تأكيد ---------- */
+function confirmBox(title,body,okText,onOk,danger){
+  $('sheet').innerHTML=`<h2>${title}</h2><p style="color:var(--muted);margin:0 0 6px">${body}</p>
+    <div class="btns"><button class="btn ${danger?'danger':'primary'}" id="okBtn">${okText}</button><button class="btn ghost" onclick="closeOverlay()">إلغاء</button></div>`;
+  $('okBtn').onclick=()=>{closeOverlay();onOk()};
+  $('overlay').classList.add('center');$('overlay').classList.remove('hidden');
+}
+function closeOverlay(){$('overlay').classList.add('hidden')}
+
+/* ---------- تشغيل ---------- */
+const SPLASH_MIN=3500, t0=Date.now();
+let splashDone=false;
+function hideSplash(){
+  if(splashDone) return; splashDone=true;
+  const sp=$('splash'); sp.classList.add('out'); document.body.classList.add('ready');
+  setTimeout(()=>{sp.remove(); if(!S.pin) $('pin').focus();},460);
+}
+function skipSplash(){ if(Date.now()-t0>1000 && bootDone) hideSplash(); }
+let bootDone=false;
+(async function(){
+  const p=load('truck_pin');
+  if(p){ await login(p,true); }
+  bootDone=true;
+  setTimeout(hideSplash, Math.max(0, SPLASH_MIN-(Date.now()-t0)));
+})();
+
+// لما التطبيق يرجع قدام، يحدّث الحساب من غير ما يزعج
+let quietBusy=false;
+document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden||!S.pin||!S.st||quietBusy) return;
+  if(!$('overlay').classList.contains('hidden')) return;
+  quietBusy=true;
+  try{ apply(await call('api_state',S.pin)); }catch(e){} finally{ quietBusy=false; }
+});
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>
