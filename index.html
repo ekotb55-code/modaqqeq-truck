@@ -21,42 +21,46 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;color:var(--ink);font-family:'Cairo',Tahoma,sans-serif;font-size:16px}
-  button,input,textarea{font-family:inherit;font-size:16px}
   body.ready{background:var(--bg)}
+  button,input,textarea{font-family:inherit;font-size:16px}
   .hidden{display:none!important}
   .wrap{max-width:560px;margin:0 auto;padding:0 14px 110px}
 
   /* الدخول */
   #login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;
     background:linear-gradient(160deg,#0b4fa3,#1976d2)}
-  #login .box{background:#fff;border-radius:22px;padding:28px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
-  #login .truck{font-size:56px;line-height:1}
+  #login .box{position:relative;background:#fff;border-radius:22px;padding:28px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
   #login h1{margin:8px 0 2px;font-size:22px}
   #login p{margin:0 0 18px;color:var(--muted);font-size:14px}
+  #login .snd{position:absolute;top:12px;left:12px;background:#eaf1fb;border:0;border-radius:10px;width:38px;height:38px;font-size:18px;cursor:pointer}
   .pin{width:100%;text-align:center;letter-spacing:10px;font-size:26px;padding:12px;border:2px solid var(--line);border-radius:14px;outline:none}
   .pin:focus{border-color:var(--blue2)}
   .btn{border:0;border-radius:14px;padding:13px 16px;font-weight:700;cursor:pointer;width:100%}
   .btn.primary{background:var(--blue);color:#fff}
   .btn.ghost{background:#eaf1fb;color:var(--blue)}
   .btn.danger{background:#fde8e6;color:var(--red)}
+  .btn.green{background:var(--green);color:#fff}
   .btn:disabled{opacity:.5}
   .err{color:var(--red);font-size:14px;min-height:22px;margin-top:8px}
 
   /* الهيدر */
-  header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
-  header .t{flex:1}
-  header .t b{display:block;font-size:18px}
+  header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:8px}
+  header .t{flex:1;min-width:0}
+  header .t b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header .t small{opacity:.85;font-size:13px}
-  .icon-btn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;width:42px;height:42px;font-size:19px;cursor:pointer}
+  .icon-btn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}
 
   /* كارت الحساب */
-  .net{margin-top:14px;border-radius:20px;padding:18px;color:#fff;box-shadow:0 8px 24px rgba(11,79,163,.18)}
+  .net{margin-top:14px;border-radius:20px;padding:16px 18px;color:#fff;box-shadow:0 8px 24px rgba(11,79,163,.18);cursor:pointer}
   .net.pos{background:linear-gradient(135deg,#0f9d58,#34a853)}
   .net.neg{background:linear-gradient(135deg,#c5221f,#e8453c)}
   .net.zero{background:linear-gradient(135deg,#455a64,#607d8b)}
-  .net .lbl{font-size:15px;opacity:.95}
+  .net .wk{font-size:13px;opacity:.95;display:flex;justify-content:space-between;gap:8px}
+  .net .wk b{font-size:15px}
+  .net .lbl{font-size:15px;margin-top:6px}
   .net .amt{font-size:38px;font-weight:800;line-height:1.25}
   .net .sub{font-size:13px;opacity:.9}
+  .net .pay{margin-top:12px;background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:15px}
   .card{background:var(--card);border-radius:var(--r);padding:14px 16px;margin-top:12px;box-shadow:0 2px 10px rgba(20,33,61,.05)}
   .row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:15px}
   .row+.row{border-top:1px dashed var(--line)}
@@ -65,6 +69,9 @@
   .row.total .k,.row.total .v{color:var(--ink);font-weight:800}
   .plus{color:var(--green)} .minus{color:var(--red)}
   .hint{font-size:12px;color:var(--muted)}
+  .owed{margin-top:12px;background:#fff8e1;border:1px solid #ffe08a;border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:12px}
+  .owed .ic{font-size:26px}
+  .owed b{display:block}
 
   /* الأزرار الكبيرة */
   .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
@@ -74,19 +81,31 @@
 
   h3{margin:20px 4px 6px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
   h3 small{color:var(--muted);font-weight:600}
+  .month{margin:18px 4px 4px;font-size:14px;font-weight:800;color:var(--blue)}
   .item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:11px 12px;margin-top:8px}
+  .item.click{cursor:pointer}
   .item .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
   .ic.w{background:#e6f4ea} .ic.e{background:#fef3e0} .ic.t{background:#e8f0fe} .ic.c{background:#eceff1}
   .item .tx{flex:1;min-width:0}
   .item .tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item .tx small{color:var(--muted);font-size:12.5px}
-  .item .am{font-weight:800;direction:ltr;white-space:nowrap}
+  .item .am{font-weight:800;direction:ltr;white-space:nowrap;text-align:left}
+  .item .am small{display:block;font-size:12px;font-weight:700;direction:rtl}
+  .badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:3px}
+  .badge.done{background:#e6f4ea;color:#137333}
+  .badge.wait{background:#fef3e0;color:#b06000}
+  .badge.now{background:#e8f0fe;color:var(--blue)}
   .del{background:none;border:0;color:#b0b8c4;font-size:20px;padding:4px 6px;cursor:pointer}
   .empty{text-align:center;color:var(--muted);padding:26px 10px}
   .banner{background:#fff8e1;border:1px solid #ffe08a;border-radius:var(--r);padding:14px;margin-top:12px}
   .banner b{display:block;margin-bottom:4px}
-  .foot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-  .foot .full{grid-column:1/-1}
+  .status{margin-top:14px;border-radius:var(--r);padding:12px 14px;font-weight:700;display:flex;align-items:center;gap:10px}
+  .status.done{background:#e6f4ea;color:#137333}
+  .status.wait{background:#fef3e0;color:#b06000}
+  .status.now{background:#e8f0fe;color:var(--blue)}
+  .status span{font-size:24px}
+  .status small{display:block;font-weight:600;opacity:.85}
+  .stack{display:grid;gap:10px;margin-top:14px}
 
   /* الشيت اللي بيطلع من تحت */
   .overlay{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -105,12 +124,12 @@
   .seg.three{grid-template-columns:1fr 1fr 1fr}
   .seg.three button{padding:10px 4px;font-size:15px}
   .seg.three button span{display:block;font-size:22px}
-  .net .pay{margin-top:12px;background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:15px}
   .chips{display:flex;flex-wrap:wrap;gap:7px}
   .chip{border:1.5px solid var(--line);background:#f7f9fc;border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
   .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
   .chip small{opacity:.7;margin-right:4px}
   .preview{margin-top:14px;padding:10px 12px;border-radius:12px;background:#f3f6fb;font-size:14px;text-align:center}
+  .wkhint{margin-top:6px;font-size:13px;color:var(--blue);font-weight:700}
   .btns{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:16px}
 
   #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#14213d;color:#fff;padding:11px 18px;border-radius:12px;z-index:50;font-size:15px;max-width:90%;text-align:center}
@@ -119,38 +138,31 @@
   @keyframes sp{to{transform:rotate(360deg)}}
 
   /* ===== الانترو: العربية داخلة ===== */
-  #splash{position:fixed;inset:0;z-index:100;background:#0b4fa3;overflow:hidden;color:#fff;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease,transform .45s ease}
+  #splash{position:fixed;inset:0;z-index:100;background:#0b4fa3;overflow:hidden;color:#fff;transition:opacity .45s ease,transform .45s ease}
   #splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
-  #splash .sun{position:absolute;top:12%;left:14%;width:90px;height:90px;border-radius:50%;background:#f9c74f;opacity:.9;
-    animation:sunUp 1.2s ease-out both}
+  #splash .sun{position:absolute;top:12%;left:14%;width:90px;height:90px;border-radius:50%;background:#f9c74f;opacity:.9;animation:sunUp 1.2s ease-out both}
   #splash .cloud{position:absolute;height:22px;border-radius:20px;background:rgba(255,255,255,.18);animation:cloud 9s linear infinite}
   #splash .c1{top:20%;width:120px;right:-130px}
   #splash .c2{top:30%;width:80px;right:-90px;animation-duration:13s;animation-delay:-4s}
   #splash .ground{position:absolute;left:0;right:0;top:calc(58% + 34px);bottom:0;background:#0a458f}
   #splash .road{position:absolute;left:0;right:0;top:58%;height:34px;background:#08386f;border-top:3px solid #3b7bd0;overflow:hidden}
   #splash .road::after{content:"";position:absolute;left:0;right:0;top:15px;height:4px;
-    background:repeating-linear-gradient(90deg,#fff 0 34px,transparent 34px 70px);opacity:.75;
-    animation:roadMove .35s linear 6}
+    background:repeating-linear-gradient(90deg,#fff 0 34px,transparent 34px 70px);opacity:.75;animation:roadMove .35s linear 6}
   #splash .truck{position:absolute;bottom:calc(42% - 13px);left:50%;width:min(300px,78vw);transform:translateX(-50%);
     animation:truckIn 2.1s cubic-bezier(.3,.55,.25,1) both}
-  #splash .txt{position:absolute;left:0;right:0;top:calc(58% + 64px);display:flex;flex-direction:column;align-items:center;text-align:center}
   #splash .truck svg{display:block;width:100%;height:auto;animation:bump .22s ease-in-out 9}
   #splash .wheel{transform-box:fill-box;transform-origin:center;animation:spin .3s linear 7}
   #splash .light{opacity:0;animation:flash .5s ease-in-out 2.1s 2}
-  #splash .dust{position:absolute;bottom:8px;left:-10px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.55);
-    opacity:0;animation:dust .9s ease-out forwards}
+  #splash .dust{position:absolute;bottom:8px;left:-10px;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.55);opacity:0;animation:dust .9s ease-out forwards}
   #splash .d1{animation-delay:1.75s}#splash .d2{animation-delay:1.85s;left:-26px;bottom:14px;width:12px;height:12px}
   #splash .d3{animation-delay:1.92s;left:-4px;bottom:20px;width:10px;height:10px}
-  #splash .beep{position:absolute;right:-6px;top:-30px;background:#fff;color:#0b4fa3;font-weight:800;font-size:15px;
-    padding:4px 12px;border-radius:14px 14px 14px 2px;opacity:0;transform:scale(.4);transform-origin:bottom left;
-    animation:pop .45s cubic-bezier(.3,1.6,.5,1) 2.2s forwards}
+  #splash .txt{position:absolute;left:0;right:0;top:calc(58% + 64px);display:flex;flex-direction:column;align-items:center;text-align:center}
   #splash h1{margin:6px 0 4px;font-size:28px;font-weight:800;opacity:0;transform:translateY(16px);animation:rise .6s ease 2.25s forwards}
   #splash .greet{font-size:17px;opacity:0;transform:translateY(12px);animation:rise .6s ease 2.5s forwards}
   #splash .dots{margin-top:18px;display:flex;gap:7px;opacity:0;animation:rise .4s ease 2.75s forwards}
   #splash .dots i{width:9px;height:9px;border-radius:50%;background:#fff;animation:dot 1s ease-in-out infinite}
   #splash .dots i:nth-child(2){animation-delay:.15s}#splash .dots i:nth-child(3){animation-delay:.3s}
-  #splash .skip{position:absolute;bottom:28px;font-size:13px;opacity:0;animation:rise .4s ease 2.9s forwards}
+  #splash .skip{position:absolute;bottom:28px;left:0;right:0;text-align:center;font-size:13px;opacity:0;animation:rise .4s ease 2.9s forwards}
   #splash .skip span{opacity:.65}
   @keyframes truckIn{0%{transform:translateX(calc(-50% - 110vw))}80%{transform:translateX(calc(-50% + 12px))}91%{transform:translateX(calc(-50% - 4px))}100%{transform:translateX(-50%)}}
   @keyframes bump{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
@@ -158,7 +170,6 @@
   @keyframes roadMove{to{background-position:-70px 0}}
   @keyframes flash{0%,100%{opacity:0}50%{opacity:1}}
   @keyframes dust{0%{opacity:.8;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(-40px,-18px) scale(2.2)}}
-  @keyframes pop{to{opacity:1;transform:scale(1)}}
   @keyframes rise{to{opacity:1;transform:none}}
   @keyframes sunUp{from{transform:translateY(60px);opacity:0}}
   @keyframes cloud{to{transform:translateX(-140vw)}}
@@ -168,28 +179,27 @@
 </head>
 <body>
 <!-- الانترو -->
-<div id="splash" onclick="skipSplash()">
+<div id="splash" onclick="splashTap()">
   <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
   <div class="ground"></div>
   <div class="road"></div>
   <div class="truck">
-      <div class="beep">بيب بيب!</div>
-      <svg viewBox="10 62 182 92" aria-hidden="true">
-        <rect x="20" y="118" width="152" height="7" rx="2" fill="#9fc3f0"/>
-        <rect x="20" y="104" width="114" height="12" rx="2" fill="#fff"/>
-        <rect x="22" y="90" width="5" height="14" fill="#fff"/>
-        <rect x="52" y="94" width="4" height="10" fill="#fff"/>
-        <rect x="82" y="94" width="4" height="10" fill="#fff"/>
-        <rect x="112" y="94" width="4" height="10" fill="#fff"/>
-        <path d="M138 122 L138 82 Q138 74 146 74 L164 74 Q170 74 173 80 L182 98 L182 122 Z" fill="#fff"/>
-        <path d="M146 82 L163 82 L170 98 L146 98 Z" fill="#0b4fa3"/>
-        <rect x="176" y="108" width="6" height="6" rx="1" fill="#f9c74f"/>
-        <path class="light" d="M183 106 L192 100 L192 122 L183 116 Z" fill="#fff3b0"/>
-        <g class="wheel"><circle cx="42" cy="130" r="12" fill="#14213d" stroke="#fff" stroke-width="3"/><path d="M42 121v18M33 130h18" stroke="#fff" stroke-width="2.5"/></g>
-        <g class="wheel"><circle cx="70" cy="130" r="12" fill="#14213d" stroke="#fff" stroke-width="3"/><path d="M70 121v18M61 130h18" stroke="#fff" stroke-width="2.5"/></g>
-        <g class="wheel"><circle cx="160" cy="130" r="12" fill="#14213d" stroke="#fff" stroke-width="3"/><path d="M160 121v18M151 130h18" stroke="#fff" stroke-width="2.5"/></g>
-      </svg>
-      <span class="dust d1"></span><span class="dust d2"></span><span class="dust d3"></span>
+    <svg viewBox="10 62 182 92" aria-hidden="true">
+      <rect x="20" y="118" width="152" height="7" rx="2" fill="#9fc3f0"/>
+      <rect x="20" y="104" width="114" height="12" rx="2" fill="#fff"/>
+      <rect x="22" y="90" width="5" height="14" fill="#fff"/>
+      <rect x="52" y="94" width="4" height="10" fill="#fff"/>
+      <rect x="82" y="94" width="4" height="10" fill="#fff"/>
+      <rect x="112" y="94" width="4" height="10" fill="#fff"/>
+      <path d="M138 122 L138 82 Q138 74 146 74 L164 74 Q170 74 173 80 L182 98 L182 122 Z" fill="#fff"/>
+      <path d="M146 82 L163 82 L170 98 L146 98 Z" fill="#0b4fa3"/>
+      <rect x="176" y="108" width="6" height="6" rx="1" fill="#f9c74f"/>
+      <path class="light" d="M183 106 L192 100 L192 122 L183 116 Z" fill="#fff3b0"/>
+      <g class="wheel"><circle cx="42" cy="130" r="12" fill="#14213d" stroke="#fff" stroke-width="3"/><path d="M42 121v18M33 130h18" stroke="#fff" stroke-width="2.5"/></g>
+      <g class="wheel"><circle cx="70" cy="130" r="12" fill="#14213d" stroke="#fff" stroke-width="3"/><path d="M70 121v18M61 130h18" stroke="#fff" stroke-width="2.5"/></g>
+      <g class="wheel"><circle cx="160" cy="130" r="12" fill="#14213d" stroke="#fff" stroke-width="3"/><path d="M160 121v18M151 130h18" stroke="#fff" stroke-width="2.5"/></g>
+    </svg>
+    <span class="dust d1"></span><span class="dust d2"></span><span class="dust d3"></span>
   </div>
   <div class="txt">
     <h1>حساب العربية النقل</h1>
@@ -203,10 +213,10 @@
     document.getElementById('spGreet').textContent=(h<12?'صباح الخير يا ':'مساء الخير يا ')+n;}}catch(e){}})();
 </script>
 
-
 <!-- شاشة الدخول -->
-<section id="login">
+<section id="login" class="hidden">
   <div class="box">
+    <button class="snd" onclick="toggleSound()" aria-label="الصوت" data-snd>🔊</button>
     <img src="icons/icon-192.png" alt="" style="width:88px;height:88px;border-radius:22px;display:block;margin:0 auto">
     <h1>حساب العربية النقل</h1>
     <p>اكتب الرقم السري بتاعك</p>
@@ -220,35 +230,31 @@
 <section id="main" class="hidden">
   <header>
     <div class="t"><b id="hTruck">العربية</b><small id="hRole"></small></div>
+    <button class="icon-btn" onclick="toggleSound()" aria-label="الصوت" data-snd>🔊</button>
     <button class="icon-btn" onclick="refresh()" aria-label="تحديث">⟳</button>
     <button class="icon-btn" onclick="logout()" aria-label="خروج">⎋</button>
   </header>
   <div class="wrap">
     <div id="importBox"></div>
     <div id="netCard"></div>
-    <div class="card" id="breakdown"></div>
+    <div id="owedBox"></div>
     <div class="actions">
       <button class="act w" onclick="openForm('شغل')"><span>🚚</span>شغل</button>
       <button class="act e" onclick="openForm('مصروف')"><span>⛽</span>مصروف</button>
       <button class="act t" onclick="openForm('تسليم فلوس')"><span>🔁</span>تسليم فلوس</button>
     </div>
-    <h3>حركات التصفية الحالية <small id="cnt"></small></h3>
-    <div id="list"></div>
-    <div class="foot">
-      <button class="btn ghost" onclick="shareWa()">مشاركة واتساب</button>
-      <button class="btn ghost" onclick="openHistory()">التصفيات القديمة</button>
-      <button class="btn primary full" id="closeBtn" onclick="openClose()">✔ تصفية الحساب</button>
-    </div>
+    <h3>الأسابيع <small id="wkCount"></small></h3>
+    <div id="weeks"></div>
   </div>
 </section>
 
-<!-- التصفيات القديمة -->
-<section id="history" class="hidden">
+<!-- صفحة الأسبوع -->
+<section id="weekView" class="hidden">
   <header>
-    <button class="icon-btn" onclick="backFromHistory()" aria-label="رجوع">→</button>
-    <div class="t"><b id="histTitle">التصفيات القديمة</b><small id="histSub"></small></div>
+    <button class="icon-btn" onclick="closeWeek()" aria-label="رجوع">→</button>
+    <div class="t"><b id="wTitle">الأسبوع</b><small id="wSub"></small></div>
   </header>
-  <div class="wrap" id="histBody"></div>
+  <div class="wrap" id="wBody"></div>
 </section>
 
 <div id="overlay" class="overlay hidden" onclick="if(event.target===this)closeOverlay()"><div class="sheet" id="sheet"></div></div>
@@ -256,16 +262,18 @@
 <div id="toast" class="hidden"></div>
 
 <script>
-const T_WORK='شغل', T_EXP='مصروف', T_TR='تسليم فلوس', T_CARRY='رصيد سابق';
+const API_URL='https://script.google.com/macros/s/AKfycbzFcwKdcUgZIy89A7rXOM02D9lR-LSqOeV_D4BtBJwtbETciv2f1Aqx3lpZYUf8Br0v/exec';
+const T_WORK='شغل', T_EXP='مصروف', T_TR='تسليم فلوس';
 const P_OWNER='المالك', P_DRIVER='السواق';
 const TR_D2O='من السواق للمالك', TR_O2D='من المالك للسواق';
 const PAY_METHODS=[['نقدي','💵'],['إنستا باي','📲'],['محفظة','👛']];
-const S={pin:'', st:null, form:null, histView:'list'};
+const ORD=['الأول','التاني','التالت','الرابع','الخامس'];
+const S={pin:'', st:null, form:null, week:null};
 
 /* ---------- أدوات ---------- */
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function iso(s){return String(s==null?'':s).replace(/\d+(?:[-\/.]\d+)+/g,m=>'\u2066'+m+'\u2069')}
+function iso(s){return String(s==null?'':s).replace(/\d+(?:[-\/.]\d+)+/g,m=>'⁦'+m+'⁩')}
 function bd(s){return iso(esc(s))}
 function fmt(n){n=Number(n)||0;return Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2})}
 function r2(n){return Math.round(n*100)/100}
@@ -275,7 +283,6 @@ function arMsg(e){
   if(!m||/[a-zA-Z]/.test(m)) return 'حصلت مشكلة في الاتصال، اتأكد من النت وجرّب تاني';
   return m;
 }
-const API_URL='https://script.google.com/macros/s/AKfycbzFcwKdcUgZIy89A7rXOM02D9lR-LSqOeV_D4BtBJwtbETciv2f1Aqx3lpZYUf8Br0v/exec';
 async function call(fn,...args){
   let r,j;
   try{
@@ -292,6 +299,18 @@ function store(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem
 function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function nm(p){const s=S.st.settings;return p===P_DRIVER?s.driver:s.owner}
 function dateAr(d){if(!d)return'';const p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function dayMon(d){if(!d)return'';const p=d.split('-');return Number(p[2])+'/'+Number(p[1])}
+function isOwner(){return S.st&&S.st.role==='owner'}
+function netText(n){const s=S.st.settings;n=r2(n);return n>0?`${s.driver} ليه ${fmt(n)} ج`:(n<0?`${s.driver} عليه ${fmt(n)} ج`:'خالصين')}
+function methodText(m){const p=PAY_METHODS.find(x=>x[0]===m);return p?p[1]+' '+p[0]:(m||'')}
+function payLabel(net){const s=S.st.settings;return net>0?`💸 ادفع لـ ${s.driver} ${fmt(net)} ج`:`💸 ${s.driver} يسلّم ${fmt(net)} ج`}
+
+/* ---------- الأسابيع (من الجمعة للخميس) ---------- */
+function utc(s){const p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])}
+function ymd(t){const d=new Date(t);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
+function weekKey(date){const dow=new Date(utc(date)).getUTCDay();return ymd(utc(date)+((4-dow+7)%7)*864e5)}
+function weekName(key){const p=key.split('-');return 'الأسبوع '+ORD[Math.ceil(+p[2]/7)-1]+' · شهر '+(+p[1])}
+function weekRange(key){return 'من الجمعة '+dayMon(ymd(utc(key)-6*864e5))+' لـ الخميس '+dayMon(key)}
 
 /* ---------- الدخول ---------- */
 async function login(auto,quiet){
@@ -309,13 +328,14 @@ async function login(auto,quiet){
     $('loginErr').textContent=e;
     if(auto&&e==='الرقم السري غلط') store('truck_pin',null);
     else if(auto) $('pin').value=auto;
+    $('login').classList.remove('hidden');
   }finally{loading(false)}
 }
 $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login(null)});
 function logout(){
   confirmBox('تسجيل خروج','هتحتاج تكتب الرقم السري تاني المرة الجاية.','خروج',()=>{
-    store('truck_pin',null);store('truck_name',null);S.pin='';S.st=null;$('pin').value='';
-    $('main').classList.add('hidden');$('history').classList.add('hidden');$('login').classList.remove('hidden');
+    store('truck_pin',null);store('truck_name',null);S.pin='';S.st=null;S.week=null;$('pin').value='';
+    $('main').classList.add('hidden');$('weekView').classList.add('hidden');$('login').classList.remove('hidden');
   },true);
 }
 async function refresh(){
@@ -323,25 +343,9 @@ async function refresh(){
   try{apply(await call('api_state',S.pin));toast('اتحدّث ✓')}catch(e){toast(e)}finally{loading(false)}
 }
 
-/* ---------- العرض ---------- */
-function apply(st){
-  S.st=st;
-  const s=st.settings, m=st.summary, owner=st.role==='owner';
-  $('hTruck').textContent=s.truck;
-  $('hRole').textContent=owner?('دخلت كـ '+s.owner+' (المالك)'):('دخلت كـ '+s.driver+' (السواق)');
-  $('closeBtn').classList.toggle('hidden',!owner);
-
-  $('importBox').innerHTML=st.canImport?`<div class="banner"><b>📥 عندك بيانات قديمة في نفس الشيت</b>
-    <div class="hint">التصفيات والإيرادات والمصروفات اللي كنت بتسجلها قبل كده. تقدر تنقلها للتطبيق مرة واحدة علشان تبان في التصفيات القديمة.</div>
-    <button class="btn ghost" style="margin-top:10px" onclick="doImport()">انقل البيانات القديمة</button></div>`:'';
-
-  const cls=m.net>0?'pos':(m.net<0?'neg':'zero');
-  const lbl=m.net>0?`${esc(s.driver)} ليه عند ${esc(s.owner)}`:(m.net<0?`${esc(s.driver)} عليه لـ ${esc(s.owner)}`:'خالصين ✓');
-  $('netCard').innerHTML=`<div class="net ${cls}"><div class="lbl">${lbl}</div>
-    <div class="amt">${m.net===0?'0':fmt(m.net)} <small style="font-size:18px">ج</small></div>
-    <div class="sub">${m.count?`من ${dateAr(m.from)} لـ ${dateAr(m.to)} · ${m.count} حركة`:'لسه مفيش حركات في التصفية دي'}</div>
-    ${owner&&m.net!==0?`<button class="pay" onclick="openPay(false)">${esc(payLabel(m.net))}</button>`:''}</div>`;
-
+/* ---------- الشاشة الرئيسية ---------- */
+function breakdownHtml(m,owner){
+  const s=S.st.settings;
   const rows=[];
   rows.push(['إجمالي الشغل',fmt(m.total),'',`مع ${esc(s.owner)} ${fmt(m.workOwner)} · مع ${esc(s.driver)} ${fmt(m.workDriver)}`]);
   rows.push([`نصيب ${esc(s.driver)} (الإجمالي ÷ ${s.div})`,fmt(m.share),'plus']);
@@ -349,30 +353,99 @@ function apply(st){
   rows.push([`− فلوس شغل مع ${esc(s.driver)}`,fmt(m.workDriver),'minus']);
   if(m.d2o) rows.push([`+ ${esc(s.driver)} سلّم لـ ${esc(s.owner)}`,fmt(m.d2o),'plus']);
   if(m.o2d) rows.push([`− ${esc(s.owner)} ادّى لـ ${esc(s.driver)}`,fmt(m.o2d),'minus']);
-  if(m.carry) rows.push([m.carry>0?'+ رصيد سابق ليه':'− رصيد سابق عليه',fmt(m.carry),m.carry>0?'plus':'minus']);
   let html=rows.map(r=>`<div class="row"><div><div class="k">${r[0]}</div>${r[3]?`<div class="hint">${r[3]}</div>`:''}</div><div class="v ${r[2]}">${r[1]}</div></div>`).join('');
   html+=`<div class="row total"><div class="k">= الصافي ${m.net>0?'ليه':(m.net<0?'عليه':'')}</div><div class="v ${m.net>0?'plus':(m.net<0?'minus':'')}">${fmt(m.net)}</div></div>`;
   if(owner){
     html+=`<div class="row"><div class="k">مصاريف دفعها ${esc(s.owner)}</div><div class="v">${fmt(m.expOwner)}</div></div>`;
     html+=`<div class="row"><div><div class="k">صافي ${esc(s.owner)}</div><div class="hint">الشغل − نصيب السواق − كل المصاريف</div></div><div class="v ${m.ownerProfit<0?'minus':''}">${m.ownerProfit<0?'-':''}${fmt(m.ownerProfit)}</div></div>`;
   }
-  $('breakdown').innerHTML=html;
+  return html;
+}
 
-  $('cnt').textContent=st.entries.length?st.entries.length+' حركة':'';
-  $('list').innerHTML=st.entries.length?st.entries.map(e=>itemHtml(e,true)).join(''):'<div class="empty">مفيش حركات لسه.<br>ابدأ بزرار «شغل» أو «مصروف».</div>';
+function apply(st){
+  S.st=st;
+  const s=st.settings, owner=st.role==='owner', c=st.current, m=st.currentSummary;
+  $('hTruck').textContent=s.truck;
+  $('hRole').textContent=owner?('دخلت كـ '+s.owner+' (المالك)'):('دخلت كـ '+s.driver+' (السواق)');
+
+  $('importBox').innerHTML=st.canImport?`<div class="banner"><b>📥 عندك بيانات قديمة في نفس الشيت</b>
+    <div class="hint">التصفيات والإيرادات والمصروفات اللي كنت بتسجلها قبل كده. تقدر تنقلها للتطبيق مرة واحدة، وهتتوزّع على أسابيعها وتتعلّم إنها اتحاسبت.</div>
+    <button class="btn ghost" style="margin-top:10px" onclick="doImport()">انقل البيانات القديمة</button></div>`:'';
+
+  const cls=m.net>0?'pos':(m.net<0?'neg':'zero');
+  const lbl=m.net>0?`${esc(s.driver)} ليه عند ${esc(s.owner)}`:(m.net<0?`${esc(s.driver)} عليه لـ ${esc(s.owner)}`:'خالصين ✓');
+  $('netCard').innerHTML=`<div class="net ${cls}" onclick="openWeek('${c.key}')">
+    <div class="wk"><b>🟢 ${esc(c.name)}</b><span>${c.settled?'✅ اتحاسبت':'الأسبوع ده'}</span></div>
+    <div class="sub">${weekRange(c.key)}</div>
+    <div class="lbl">${lbl}</div>
+    <div class="amt">${m.net===0?'0':fmt(m.net)} <small style="font-size:18px">ج</small></div>
+    <div class="sub">${m.count?`شغل ${fmt(m.total)} ج · ${m.count} حركة · دوس للتفاصيل`:'لسه مفيش حركات في الأسبوع ده'}</div>
+    ${owner&&m.net!==0&&!c.settled?`<button class="pay" onclick="event.stopPropagation();payWeek('${c.key}',${m.net})">${esc(payLabel(m.net))}</button>`:''}</div>`;
+
+  $('owedBox').innerHTML=st.outWeeks?`<div class="owed"><div class="ic">⏳</div><div>
+    <b>${st.outWeeks===1?'أسبوع واحد فات لسه ما اتحاسبش':st.outWeeks+' أسابيع فاتت لسه ما اتحاسبتش'}</b>
+    <span class="${st.outstanding>0?'plus':'minus'}" style="font-weight:800">إجمالي المتبقي: ${esc(netText(st.outstanding))}</span></div></div>`:'';
+
+  // الأسابيع متقسّمة على الشهور
+  let html='', lastMonth='';
+  st.weeks.forEach(w=>{
+    if(w.monthLabel!==lastMonth){html+=`<div class="month">📅 ${esc(w.monthLabel)}</div>`;lastMonth=w.monthLabel;}
+    const badge=w.isCurrent&&!w.settled?'<span class="badge now">🟢 الأسبوع ده</span>':(w.settled?`<span class="badge done">✅ اتحاسبت${w.method?' · '+esc(w.method):''}</span>`:(w.count?'<span class="badge wait">⏳ لسه</span>':'<span class="badge now">مفيش حركات</span>'));
+    const col=w.settled?'':(w.net>0?'plus':(w.net<0?'minus':''));
+    html+=`<div class="item click" onclick="openWeek('${w.key}')"><div class="ic c">🗓️</div>
+      <div class="tx"><b>${esc(w.name)}</b><small>${bd(weekRange(w.key))}</small><div>${badge}</div></div>
+      <div class="am ${col}">${w.net===0?'0':fmt(w.net)}<small>${w.net>0?'ليه':(w.net<0?'عليه':'خالص')}</small></div></div>`;
+  });
+  $('weeks').innerHTML=html;
+  $('wkCount').textContent=st.weeks.length+' أسبوع';
+  syncSoundBtns();
+}
+
+/* ---------- صفحة الأسبوع ---------- */
+async function openWeek(key,quiet){
+  if(!quiet) loading(true);
+  try{
+    const d=await call('api_week',S.pin,key);
+    S.week=d; renderWeek();
+    $('main').classList.add('hidden'); $('weekView').classList.remove('hidden');
+    if(!quiet) window.scrollTo(0,0);
+  }catch(e){toast(e)}finally{loading(false)}
+}
+function closeWeek(){S.week=null;$('weekView').classList.add('hidden');$('main').classList.remove('hidden')}
+function renderWeek(){
+  const d=S.week, w=d.info, m=d.summary, s=S.st.settings, owner=isOwner();
+  $('wTitle').textContent=w.name;
+  $('wSub').textContent=weekRange(w.key);
+  let h='';
+  if(w.settled) h+=`<div class="status done"><span>✅</span><div>اتحاسبت${w.settledAt?' يوم '+dateAr(w.settledAt):''}<small>${w.method?'طريقة الدفع: '+esc(w.method):''}${d.notes?' · '+bd(d.notes):''}</small></div></div>`;
+  else if(w.isCurrent) h+=`<div class="status now"><span>🟢</span><div>الأسبوع ده لسه شغال<small>بيتقفل يوم الخميس ${dayMon(w.key)}</small></div></div>`;
+  else h+=`<div class="status wait"><span>⏳</span><div>لسه ما اتحاسبش<small>${esc(netText(m.net))}</small></div></div>`;
+  h+=`<div class="card">${breakdownHtml(m,owner)}</div>`;
+  h+='<div class="stack">';
+  if(!w.settled&&owner&&m.net!==0) h+=`<button class="btn green" onclick="payWeek('${w.key}',${m.net})">${esc(payLabel(m.net))}</button>`;
+  if(!w.settled&&owner&&m.net===0&&m.count) h+=`<button class="btn primary" onclick="settleWeek()">✅ علّم الأسبوع ده اتحاسبت</button>`;
+  if(w.settled&&owner) h+=`<button class="btn ghost" onclick="unsettleWeek()">↩️ فك التحاسب (علشان تعدّل)</button>`;
+  h+=`<button class="btn ghost" onclick="shareWa()">مشاركة حساب الأسبوع واتساب</button></div>`;
+  h+=`<h3>حركات الأسبوع <small>${d.entries.length?d.entries.length+' حركة':''}</small></h3>`;
+  h+=d.entries.length?d.entries.map(e=>itemHtml(e,!w.settled)).join(''):'<div class="empty">مفيش حركات في الأسبوع ده</div>';
+  $('wBody').innerHTML=h;
 }
 
 function itemHtml(e,canDel){
-  const s=S.st.settings, owner=S.st.role==='owner';
+  const s=S.st.settings, owner=isOwner();
   let ic='w',em='🚚',title=e.note,sub='',amt=fmt(e.amount),col='';
   if(e.type===T_WORK){sub='الفلوس مع '+nm(e.party);col='plus'}
   else if(e.type===T_EXP){ic='e';em='⛽';title=e.cat+(e.note?' · '+e.note:'');sub='دفعه '+nm(e.party);col='minus'}
   else if(e.type===T_TR){ic='t';em='🔁';title=e.party===TR_D2O?`${s.driver} سلّم لـ ${s.owner}`:`${s.owner} ادّى لـ ${s.driver}`;sub=[methodText(e.method),e.note].filter(Boolean).join(' · ')||'تسليم فلوس'}
-  else if(e.type===T_CARRY){ic='c';em='📌';title=e.note||'رصيد سابق';sub=e.amount>0?'ليه':'عليه';col=e.amount>0?'plus':'minus'}
-  const allowed=canDel&&(owner||(e.by===P_DRIVER&&e.type!==T_CARRY));
+  const allowed=canDel&&(owner||e.by===P_DRIVER);
   return `<div class="item"><div class="ic ${ic}">${em}</div><div class="tx"><b>${bd(title)}</b>
     <small>${dateAr(e.date)} · ${bd(sub)}</small></div><div class="am ${col}">${amt}</div>
     ${allowed?`<button class="del" aria-label="مسح" onclick="askDelete('${esc(e.id)}')">✕</button>`:''}</div>`;
+}
+
+async function afterChange(st){
+  apply(st);
+  if(S.week) await openWeek(S.week.info.key,true);
 }
 
 /* ---------- نموذج الإضافة ---------- */
@@ -405,15 +478,16 @@ function renderForm(){
       <button class="${f.party===P_OWNER?'on':''}" onclick="setParty('${P_OWNER}')">${esc(s.owner)} (المالك)</button></div>`;
     h+=`<label class="f">ملاحظة (اختياري)</label><input class="in" id="fNote" placeholder="مثلاً: فلتر جاز + مصنعية" value="${esc(f.note)}" oninput="S.form.note=this.value">`;
   }else{
-    h+='<h2>🔁 تسليم فلوس</h2><label class="f">الفلوس راحت من مين لمين؟</label><div class="seg">'+
+    h+=`<h2>🔁 ${f.settle?'دفع حساب الأسبوع':'تسليم فلوس'}</h2><label class="f">الفلوس راحت من مين لمين؟</label><div class="seg">`+
       `<button class="${f.party===TR_D2O?'on':''}" onclick="setParty('${TR_D2O}')">${esc(s.driver)} سلّم لـ ${esc(s.owner)}</button>`+
       `<button class="${f.party===TR_O2D?'on':''}" onclick="setParty('${TR_O2D}')">${esc(s.owner)} ادّى لـ ${esc(s.driver)}</button></div>`;
     h+=amountField();
     h+=`<label class="f">طريقة الدفع</label><div class="seg three">`+PAY_METHODS.map(p=>
       `<button class="${f.method===p[0]?'on':''}" onclick="setMethod('${p[0]}')"><span>${p[1]}</span>${p[0]}</button>`).join('')+`</div>`;
-    h+=`<label class="f">ملاحظة (اختياري)</label><input class="in" id="fNote" placeholder="مثلاً: تسوية الأسبوع / سلفة" value="${esc(f.note)}" oninput="S.form.note=this.value">`;
+    h+=`<label class="f">ملاحظة (اختياري)</label><input class="in" id="fNote" placeholder="مثلاً: سلفة" value="${esc(f.note)}" oninput="S.form.note=this.value">`;
   }
-  h+=`<label class="f">التاريخ</label><input class="in" type="date" id="fDate" max="${S.st.today}" value="${esc(f.date)}" onchange="S.form.date=this.value">`;
+  h+=`<label class="f">التاريخ</label><input class="in" type="date" id="fDate" max="${S.st.today}" value="${esc(f.date)}" onchange="S.form.date=this.value;updatePreview()">`;
+  h+=`<div class="wkhint" id="fWeek"></div>`;
   h+=`<div class="preview" id="prev"></div>`;
   h+=`<div class="btns"><button class="btn primary" onclick="saveForm()">حفظ</button><button class="btn ghost" onclick="closeOverlay()">إلغاء</button></div>`;
   $('sheet').innerHTML=h;
@@ -425,15 +499,14 @@ function amountField(){
 function setParty(p){S.form.party=p;renderForm()}
 function setCat(c){S.form.cat=c;renderForm()}
 function setMethod(m){S.form.method=m;renderForm()}
-function methodText(m){const p=PAY_METHODS.find(x=>x[0]===m);return p?p[1]+' '+p[0]:''}
-function payLabel(net){const s=S.st.settings;return net>0?`💸 ادفع لـ ${s.driver} ${fmt(net)} ج`:`💸 ${s.driver} يسلّم ${fmt(net)} ج`}
-function openPay(fromClose){
-  const m=S.st.summary;
-  if(!m.net) return toast('الحساب خالص، مفيش فلوس تتدفع');
-  openForm(T_TR,{party:m.net>0?TR_O2D:TR_D2O,amount:String(Math.abs(m.net)),note:'تسوية '+S.st.nextName,fromClose:!!fromClose});
-}
 function pickSug(i){const g=S.st.suggestions[i];Object.assign(S.form,{note:g.note,amount:String(g.amount),party:g.party});renderForm()}
 
+function formWeek(){const f=S.form;return f.week||weekKey(f.date||S.st.today)}
+function weekNetFor(key){
+  if(S.week&&S.week.info.key===key) return S.week.summary.net;
+  if(S.st.current.key===key) return S.st.currentSummary.net;
+  const w=S.st.weeks.find(x=>x.key===key); return w?w.net:0;
+}
 function delta(f){
   const a=Number(f.amount)||0, div=S.st.settings.div;
   if(!a||!f.party) return null;
@@ -441,11 +514,12 @@ function delta(f){
   if(f.type===T_EXP) return f.party===P_DRIVER? a : 0;
   return f.party===TR_D2O? a : -a;
 }
-function netText(n){const s=S.st.settings;n=r2(n);return n>0?`${s.driver} ليه ${fmt(n)} ج`:(n<0?`${s.driver} عليه ${fmt(n)} ج`:'خالصين')}
 function updatePreview(){
-  const d=delta(S.form), el=$('prev'); if(!el) return;
-  if(d===null){el.textContent='اكتب المبلغ واختار الطرف علشان تشوف الحساب بعد التسجيل';return}
-  el.innerHTML='بعد التسجيل: <b>'+esc(netText(S.st.summary.net+d))+'</b>';
+  const wk=formWeek(), wEl=$('fWeek'), el=$('prev'); if(!el) return;
+  if(wEl) wEl.textContent='📅 هيتسجل في: '+weekName(wk)+' ('+weekRange(wk)+')';
+  const d=delta(S.form);
+  if(d===null){el.textContent='اكتب المبلغ واختار الطرف علشان تشوف حساب الأسبوع بعد التسجيل';return}
+  el.innerHTML='حساب الأسبوع بعد التسجيل: <b>'+esc(netText(weekNetFor(wk)+d))+'</b>';
 }
 async function saveForm(){
   const f=S.form;
@@ -458,111 +532,65 @@ async function saveForm(){
   if(f.type===T_TR&&!f.method) return toast('اختار طريقة الدفع');
   loading(true);
   try{
-    const st=await call('api_add',S.pin,{type:f.type,amount:f.amount,party:f.party,cat:f.cat,note:f.note,date:f.date,method:f.method});
-    apply(st); closeOverlay(); toast('اتسجل ✓');
-    if(f.fromClose) setTimeout(openClose,350);
+    const st=await call('api_add',S.pin,{type:f.type,amount:f.amount,party:f.party,cat:f.cat,note:f.note,date:f.date,method:f.method,week:f.week||'',settle:!!f.settle});
+    closeOverlay();
+    await afterChange(st);
+    const w=st.weeks.find(x=>x.key===formWeek());
+    toast(f.settle&&w&&w.settled?'اتدفع واتعلّم الأسبوع اتحاسبت ✅':'اتسجل ✓');
   }catch(e){toast(e)}finally{loading(false)}
+}
+
+/* ---------- الدفع والتحاسب ---------- */
+function payWeek(key,net){
+  if(!net) return toast('الحساب خالص، مفيش فلوس تتدفع');
+  openForm(T_TR,{party:net>0?TR_O2D:TR_D2O,amount:String(Math.abs(net)),week:key,settle:true,note:'حساب '+weekName(key)});
+}
+function settleWeek(){
+  const w=S.week.info;
+  confirmBox('تعليم الأسبوع اتحاسبت',`${esc(w.name)} · الحساب خالص. بعد التعليم محدش هيقدر يضيف أو يمسح حركات فيه.`,'علّمه اتحاسبت',async()=>{
+    loading(true);
+    try{S.week=await call('api_settle',S.pin,w.key);renderWeek();apply(await call('api_state',S.pin));toast('اتعلّم اتحاسبت ✅')}
+    catch(e){toast(e)}finally{loading(false)}
+  });
+}
+function unsettleWeek(){
+  const w=S.week.info;
+  confirmBox('فك التحاسب؟',`${esc(w.name)} هيرجع «لسه ما اتحاسبش» وتقدر تعدّل فيه.`,'فك التحاسب',async()=>{
+    loading(true);
+    try{S.week=await call('api_unsettle',S.pin,w.key);renderWeek();apply(await call('api_state',S.pin));toast('اتفك التحاسب')}
+    catch(e){toast(e)}finally{loading(false)}
+  },true);
 }
 
 /* ---------- مسح ---------- */
 function askDelete(id){
-  const e=S.st.entries.find(x=>x.id===id); if(!e) return;
+  const e=(S.week?S.week.entries:[]).find(x=>x.id===id); if(!e) return;
   confirmBox('مسح الحركة؟',`${esc(e.type)} · ${fmt(e.amount)} ج · ${dateAr(e.date)}`,'امسح',async()=>{
     loading(true);
-    try{apply(await call('api_delete',S.pin,id));toast('اتمسحت')}catch(err){toast(err)}finally{loading(false)}
+    try{await afterChange(await call('api_delete',S.pin,id));toast('اتمسحت')}catch(err){toast(err)}finally{loading(false)}
   },true);
-}
-
-/* ---------- التصفية ---------- */
-function openClose(){
-  const st=S.st, m=st.summary, s=st.settings;
-  if(!m.count) return toast('مفيش حركات جديدة تتصفى');
-  const carry=m.net===0?'الحساب خالص، التصفية الجاية هتبدأ من صفر.':
-    `الصافي (${esc(netText(m.net))}) هيترحّل كرصيد سابق في التصفية الجاية. لو اتسلّم دلوقتي سجّله الأول من «تسليم فلوس».`;
-  $('sheet').innerHTML=`<h2>✔ تصفية الحساب</h2>
-    <div class="card" style="margin:0;background:#f3f6fb;box-shadow:none">
-      <div class="row"><span class="k">إجمالي الشغل</span><span class="v">${fmt(m.total)}</span></div>
-      <div class="row"><span class="k">نصيب ${esc(s.driver)}</span><span class="v">${fmt(m.share)}</span></div>
-      <div class="row total"><span class="k">الصافي</span><span class="v">${esc(netText(m.net))}</span></div></div>
-    <p class="hint" style="font-size:14px">${carry}</p>
-    ${m.net!==0?`<button class="btn primary" style="background:var(--green)" onclick="openPay(true)">${esc(payLabel(m.net))}</button>`:''}
-    <label class="f">اسم التصفية</label><input class="in" id="cName" value="${esc(st.nextName)}">
-    <label class="f">ملاحظات (اختياري)</label><input class="in" id="cNotes">
-    <div class="btns"><button class="btn primary" onclick="doClose()">اقفل التصفية</button><button class="btn ghost" onclick="closeOverlay()">إلغاء</button></div>`;
-  $('overlay').classList.add('center');$('overlay').classList.remove('hidden');
-}
-async function doClose(){
-  const name=$('cName').value.trim(), notes=$('cNotes').value.trim();
-  if(!name) return toast('اكتب اسم التصفية');
-  loading(true);
-  try{const st=await call('api_close',S.pin,name,notes);apply(st);closeOverlay();toast('اتقفلت تصفية '+iso(name)+' ✓')}
-  catch(e){toast(e)}finally{loading(false)}
 }
 
 /* ---------- الاستيراد ---------- */
 function doImport(){
-  confirmBox('نقل البيانات القديمة','هيتنقل كل اللي في تابات التصفيات والإيرادات والمصروفات للتطبيق كتصفيات مقفولة. التابات القديمة مش هتتلمس.','انقل',async()=>{
+  confirmBox('نقل البيانات القديمة','هيتنقل كل اللي في تابات التصفيات والإيرادات والمصروفات للتطبيق، ويتوزّع على أسابيعه ويتعلّم إنه اتحاسبت. التابات القديمة مش هتتلمس.','انقل',async()=>{
     loading(true);
-    try{const st=await call('api_import',S.pin);apply(st);toast(`اتنقل ${st.imported.count} حركة في ${st.imported.stls} تصفية ✓`)}
+    try{const st=await call('api_import',S.pin);apply(st);toast(`اتنقل ${st.imported.count} حركة في ${st.imported.weeks} أسبوع ✓`)}
     catch(e){toast(e)}finally{loading(false)}
   });
 }
 
-/* ---------- التصفيات القديمة ---------- */
-async function openHistory(){
-  loading(true);
-  try{
-    const list=await call('api_history',S.pin);
-    $('main').classList.add('hidden');$('history').classList.remove('hidden');
-    S.histView='list';
-    $('histTitle').textContent='التصفيات القديمة';$('histSub').textContent=list.length?list.length+' تصفية':'';
-    $('histBody').innerHTML=list.length?list.map(x=>`<div class="item" onclick="openStl(${x.no})" style="cursor:pointer">
-      <div class="ic c">🧾</div><div class="tx"><b>${bd(x.name)}</b><small>${dateAr(x.date)} · شغل ${fmt(x.total)}</small></div>
-      <div class="am ${x.net>0?'plus':(x.net<0?'minus':'')}">${x.net===0?'خالص':(x.net>0?'ليه ':'عليه ')+fmt(x.net)}</div></div>`).join('')
-      :'<div class="empty">مفيش تصفيات مقفولة لسه</div>';
-    window.scrollTo(0,0);
-  }catch(e){toast(e)}finally{loading(false)}
-}
-async function openStl(no){
-  loading(true);
-  try{
-    const d=await call('api_settlement',S.pin,no), m=d.summary, s=S.st.settings;
-    S.histView='one';
-    $('histTitle').textContent='تصفية '+iso(d.info.name);$('histSub').textContent=dateAr(d.info.date);
-    let h=`<div class="card">
-      <div class="row"><span class="k">إجمالي الشغل</span><span class="v">${fmt(m.total)}</span></div>
-      <div class="row"><span class="k">نصيب ${esc(s.driver)}</span><span class="v plus">${fmt(m.share)}</span></div>
-      <div class="row"><span class="k">+ مصاريف دفعها ${esc(s.driver)}</span><span class="v plus">${fmt(m.expDriver)}</span></div>
-      <div class="row"><span class="k">− فلوس شغل معاه</span><span class="v minus">${fmt(m.workDriver)}</span></div>
-      ${m.d2o?`<div class="row"><span class="k">+ سلّم لـ ${esc(s.owner)}</span><span class="v plus">${fmt(m.d2o)}</span></div>`:''}
-      ${m.o2d?`<div class="row"><span class="k">− خد من ${esc(s.owner)}</span><span class="v minus">${fmt(m.o2d)}</span></div>`:''}
-      ${m.carry?`<div class="row"><span class="k">رصيد سابق</span><span class="v">${m.carry<0?'-':''}${fmt(m.carry)}</span></div>`:''}
-      <div class="row total"><span class="k">الصافي</span><span class="v">${esc(netText(m.net))}</span></div>
-      ${d.info.notes?`<div class="hint" style="margin-top:6px">${bd(d.info.notes)}</div>`:''}</div>`;
-    h+=d.entries.map(e=>itemHtml(e,false)).join('');
-    $('histBody').innerHTML=h; window.scrollTo(0,0);
-  }catch(e){toast(e)}finally{loading(false)}
-}
-function backFromHistory(){
-  if(S.histView==='one') return openHistory();
-  $('history').classList.add('hidden');$('main').classList.remove('hidden');
-}
-
 /* ---------- واتساب ---------- */
 function shareWa(){
-  const st=S.st, m=st.summary, s=st.settings;
-  let t=`🚚 حساب ${s.truck}\n`;
-  if(m.count) t+=`من ${dateAr(m.from)} لـ ${dateAr(m.to)}\n`;
+  const d=S.week, w=d.info, m=d.summary, s=S.st.settings;
+  let t=`🚚 حساب ${s.truck}\n📅 ${w.name}\n${weekRange(w.key)}\n`;
   t+=`\nإجمالي الشغل: ${fmt(m.total)} (مع ${s.owner} ${fmt(m.workOwner)} / مع ${s.driver} ${fmt(m.workDriver)})`;
   t+=`\nنصيب ${s.driver} (÷${s.div}): ${fmt(m.share)}`;
   t+=`\n+ مصاريف دفعها ${s.driver}: ${fmt(m.expDriver)}`;
   t+=`\n− فلوس شغل مع ${s.driver}: ${fmt(m.workDriver)}`;
-  if(m.d2o) t+=`\n+ سلّم لـ ${s.owner}: ${fmt(m.d2o)}`;
-  if(m.o2d) t+=`\n− خد من ${s.owner}: ${fmt(m.o2d)}`;
-  if(m.carry) t+=`\nرصيد سابق: ${m.carry<0?'-':''}${fmt(m.carry)}`;
-  const trs=st.entries.filter(e=>e.type===T_TR);
+  const trs=d.entries.filter(e=>e.type===T_TR);
   if(trs.length){ t+=`\n\n💸 التسليمات:`; trs.forEach(e=>{ t+=`\n• ${dateAr(e.date)}: ${e.party===TR_D2O?s.driver+' سلّم لـ '+s.owner:s.owner+' ادّى لـ '+s.driver} ${fmt(e.amount)}${e.method?' ('+e.method+')':''}`; }); }
-  t+=`\n\n✅ الصافي: ${netText(m.net)}`;
+  t+=`\n\n${w.settled?'✅ اتحاسبت':'⏳ لسه ما اتحاسبش'} · الصافي: ${netText(m.net)}`;
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
 
@@ -575,19 +603,85 @@ function confirmBox(title,body,okText,onOk,danger){
 }
 function closeOverlay(){$('overlay').classList.add('hidden')}
 
+/* ---------- صوت العربية: موتور + زمّارة ---------- */
+let actx=null;
+function soundOn(){return load('truck_sound')!=='off'}
+function syncSoundBtns(){document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=soundOn()?'🔊':'🔇')}
+function toggleSound(){
+  store('truck_sound',soundOn()?'off':'on'); syncSoundBtns();
+  if(soundOn()){ try{ const c=ctxGet(); if(c){ c.resume&&c.resume(); horn(c,c.currentTime+.05,.22); } }catch(e){} toast('الصوت شغال 🔊'); }
+  else toast('الصوت مقفول 🔇');
+}
+function ctxGet(){
+  if(!actx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; try{actx=new AC()}catch(e){return null} }
+  return actx;
+}
+function engine(c,t0){
+  const at=t=>Math.max(c.currentTime,t0+t);
+  const o1=c.createOscillator(), o2=c.createOscillator(), f=c.createBiquadFilter(), g=c.createGain();
+  const lfo=c.createOscillator(), lg=c.createGain();
+  o1.type='sawtooth'; o2.type='square'; f.type='lowpass'; f.frequency.value=480; f.Q.value=5;
+  lfo.frequency.value=13; lg.gain.value=.06; lfo.connect(lg); lg.connect(g.gain);
+  o1.connect(f); o2.connect(f); f.connect(g); g.connect(c.destination);
+  // «عنننن… عنننن»: دوستين بنزين، وبعدين تهدى وهي بتقف
+  const P=[[0,46],[.15,60],[.8,92],[1.0,60],[1.6,96],[2.05,48],[2.4,40]];
+  P.forEach(([t,hz],i)=>{
+    if(i===0){o1.frequency.setValueAtTime(hz,at(0));o2.frequency.setValueAtTime(hz/2,at(0));}
+    else{o1.frequency.linearRampToValueAtTime(hz,at(t));o2.frequency.linearRampToValueAtTime(hz/2,at(t));}
+  });
+  g.gain.setValueAtTime(0,at(0)); g.gain.linearRampToValueAtTime(.22,at(.3)); g.gain.linearRampToValueAtTime(.3,at(1.6));
+  g.gain.linearRampToValueAtTime(.12,at(2.05)); g.gain.linearRampToValueAtTime(0,at(2.45));
+  [o1,o2,lfo].forEach(o=>{o.start(at(0));o.stop(at(2.5))});
+}
+function horn(c,at,dur){
+  at=Math.max(at,c.currentTime);
+  const f=c.createBiquadFilter(), g=c.createGain();
+  f.type='lowpass'; f.frequency.value=1900; f.connect(g); g.connect(c.destination);
+  [311,370,622].forEach((hz,i)=>{
+    const o=c.createOscillator(); o.type=i===2?'square':'sawtooth'; o.frequency.value=hz; o.detune.value=i?4:-4;
+    const og=c.createGain(); og.gain.value=i===2?.25:1; o.connect(og); og.connect(f);
+    o.start(at); o.stop(at+dur+.06);
+  });
+  g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(.13,at+.02);
+  g.gain.setValueAtTime(.13,at+dur-.03); g.gain.linearRampToValueAtTime(0,at+dur+.05);
+}
+let introPlayed=false;
+function playIntro(){
+  if(introPlayed||!soundOn()) return;
+  const c=ctxGet(); if(!c||c.state!=='running') return;
+  const el=(Date.now()-t0)/1000;
+  if(el>4.5) return;           // الانترو خلص خلاص
+  introPlayed=true;
+  try{
+    const base=c.currentTime-el;  // نظبط الصوت على حركة العربية
+    if(el<2) engine(c,base);
+    horn(c,Math.max(c.currentTime+.03,base+2.15),.26);
+    horn(c,Math.max(c.currentTime+.38,base+2.5),.42);
+  }catch(e){}  // أي مشكلة في الصوت ما توقفش التطبيق
+}
+function unlockAudio(){
+  try{
+    const c=ctxGet(); if(!c) return;
+    if(c.state==='running') return playIntro();
+    const r=c.resume(); if(r&&r.then) r.then(playIntro).catch(()=>{});
+  }catch(e){}
+}
+
 /* ---------- تشغيل ---------- */
 const SPLASH_MIN=3500, t0=Date.now();
-let splashDone=false;
+let splashDone=false, bootDone=false;
 function hideSplash(){
   if(splashDone) return; splashDone=true;
   const sp=$('splash'); sp.classList.add('out'); document.body.classList.add('ready');
   setTimeout(()=>{sp.remove(); if(!S.pin) $('pin').focus();},460);
 }
-function skipSplash(){ if(Date.now()-t0>1000 && bootDone) hideSplash(); }
-let bootDone=false;
+function splashTap(){ unlockAudio(); if(Date.now()-t0>1200 && bootDone) hideSplash(); }
+['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,unlockAudio,{once:true,passive:true}));
+syncSoundBtns();
+if(soundOn()) unlockAudio();   // على أندرويد لو التطبيق متثبّت الصوت بيشتغل لوحده
 (async function(){
   const p=load('truck_pin');
-  if(p){ await login(p,true); }
+  if(p){ await login(p,true); } else { $('login').classList.remove('hidden'); }
   bootDone=true;
   setTimeout(hideSplash, Math.max(0, SPLASH_MIN-(Date.now()-t0)));
 })();
@@ -598,7 +692,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(document.hidden||!S.pin||!S.st||quietBusy) return;
   if(!$('overlay').classList.contains('hidden')) return;
   quietBusy=true;
-  try{ apply(await call('api_state',S.pin)); }catch(e){} finally{ quietBusy=false; }
+  try{ await afterChange(await call('api_state',S.pin)); }catch(e){} finally{ quietBusy=false; }
 });
 
 if('serviceWorker' in navigator){
