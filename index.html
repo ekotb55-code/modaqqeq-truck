@@ -113,6 +113,11 @@
   .photo-btn{border:1.5px dashed #9fb7d9;background:#f5f9ff;border-radius:12px;padding:10px 14px;font-weight:700;color:var(--blue);cursor:pointer}
   .cam{background:none;border:0;font-size:20px;padding:4px;cursor:pointer}
   .viewer img{width:100%;border-radius:12px;display:block}
+  .qrow{display:grid;grid-template-columns:1.5fr 1fr 1.1fr auto;gap:6px;align-items:center;margin-top:8px}
+  .qrow .in{padding:9px 8px;font-size:15px}
+  .qrow select{padding:9px 4px;border:2px solid var(--line);border-radius:12px;font-family:inherit;font-size:14px;background:#fff}
+  .sec{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+  .sec h4{margin:0 0 4px;font-size:16px}
   .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-inline-start:4px;background:#fff4d6;color:#8a5a00}
 
   /* الشيت اللي بيطلع من تحت */
@@ -238,6 +243,7 @@
 <section id="main" class="hidden">
   <header>
     <div class="t"><b id="hTruck">العربية</b><small id="hRole"></small></div>
+    <button class="icon-btn hidden" id="setBtn" onclick="openSettings()" aria-label="الإعدادات">⚙️</button>
     <button class="icon-btn" onclick="shareApp()" aria-label="مشاركة التطبيق">📤</button>
     <button class="icon-btn" onclick="toggleSound()" aria-label="الصوت" data-snd>🔊</button>
     <button class="icon-btn" onclick="refresh()" aria-label="تحديث">⟳</button>
@@ -376,6 +382,7 @@ function apply(st){
   const s=st.settings, owner=st.role==='owner', c=st.current, m=st.currentSummary;
   $('hTruck').textContent=s.truck;
   $('hRole').textContent='دخلت كـ '+(owner?s.owner:s.driver);
+  $('setBtn').classList.toggle('hidden',!owner);
 
   $('importBox').innerHTML=st.canImport?`<div class="banner"><b>📥 عندك بيانات قديمة في نفس الشيت</b>
     <div class="hint">التصفيات والإيرادات والمصروفات اللي كنت بتسجلها قبل كده. تقدر تنقلها للتطبيق مرة واحدة، وهتتوزّع على أسابيعها وتتعلّم إنها اتحاسبت.</div>
@@ -475,7 +482,7 @@ function renderForm(){
     h+=f.edit?'<h2>✏️ تعديل نقلة</h2>':'<h2>🚚 شغل جديد</h2>';
     if(S.st.suggestions.length){
       h+='<label class="f">اختيار سريع</label><div class="chips">'+S.st.suggestions.map((g,i)=>
-        `<button class="chip ${f.note===g.note?'on':''}" onclick="pickSug(${i})">${esc(g.note)}<small>${fmt(g.amount)}</small></button>`).join('')+'</div>';
+        `<button class="chip ${f.note===g.note?'on':''}" onclick="pickSug(${i})">${esc(g.note)}<small>${g.amount===''||g.amount==null?'✎':fmt(g.amount)}</small></button>`).join('')+'</div>';
     }
     h+=`<label class="f">البيان</label><input class="in" id="fNote" placeholder="مثلاً: نقلة ام شروق" value="${esc(f.note)}" oninput="S.form.note=this.value">`;
     h+=amountField();
@@ -517,7 +524,12 @@ function amountField(){
 function setParty(p){S.form.party=p;renderForm()}
 function setCat(c){S.form.cat=c;renderForm()}
 function setMethod(m){S.form.method=m;renderForm()}
-function pickSug(i){const g=S.st.suggestions[i];Object.assign(S.form,{note:g.note,amount:String(g.amount),party:g.party});renderForm()}
+function pickSug(i){
+  const g=S.st.suggestions[i];
+  Object.assign(S.form,{note:g.note,amount:g.amount===''||g.amount==null?'':String(g.amount),party:g.party});
+  renderForm();
+  if(!S.form.amount){const a=$('fAmt'); if(a) a.focus();}
+}
 
 function formWeek(){const f=S.form;return f.week||weekKey(f.date||S.st.today)}
 function weekNetFor(key){
@@ -605,6 +617,62 @@ function settleOutside(){
     catch(e){toast(e)}finally{loading(false)}
   });
 }
+/* ---------- الإعدادات (لإبراهيم بس) ---------- */
+function openSettings(){
+  const s=S.st.settings;
+  S.quick=(s.quick||[]).map(q=>({note:q.note,amount:q.amount===''||q.amount==null?'':String(q.amount),party:q.party}));
+  renderSettings();
+  $('overlay').classList.remove('center');$('overlay').classList.remove('hidden');
+}
+function renderSettings(){
+  const s=S.st.settings;
+  const keep={};['pO1','pO2','pD1','pD2'].forEach(id=>{const el=document.getElementById(id); if(el) keep[id]=el.value;});
+  let h=`<h2>⚙️ الإعدادات</h2>
+  <div class="sec" style="border:0;margin-top:0;padding-top:0"><h4>🔑 رقمك السري (${esc(s.owner)})</h4>
+    <div class="hint">سيبها فاضية لو مش عاوز تغيّره</div>
+    <input class="in" id="pO1" type="password" inputmode="numeric" maxlength="8" placeholder="الرقم الجديد" style="margin-top:6px">
+    <input class="in" id="pO2" type="password" inputmode="numeric" maxlength="8" placeholder="اكتبه تاني" style="margin-top:6px"></div>
+  <div class="sec"><h4>🔑 رقم ${esc(s.driver)} السري</h4>
+    <div class="hint">بعد ما تغيّره ابعتهوله علشان يدخل بيه</div>
+    <input class="in" id="pD1" type="tel" inputmode="numeric" maxlength="8" placeholder="الرقم الجديد" style="margin-top:6px">
+    <input class="in" id="pD2" type="tel" inputmode="numeric" maxlength="8" placeholder="اكتبه تاني" style="margin-top:6px"></div>
+  <div class="sec"><h4>⚡ الاختيار السريع</h4>
+    <div class="hint">السعر الفاضي معناه إنك هتكتبه كل مرة (زي النقلة الخارجية)</div>`;
+  h+=S.quick.map((q,i)=>`<div class="qrow">
+      <input class="in" value="${esc(q.note)}" placeholder="اسم النقلة" oninput="S.quick[${i}].note=this.value">
+      <input class="in" type="number" inputmode="decimal" value="${esc(q.amount)}" placeholder="السعر" oninput="S.quick[${i}].amount=this.value">
+      <select onchange="S.quick[${i}].party=this.value">
+        <option value="${P_OWNER}" ${q.party===P_OWNER?'selected':''}>مع ${esc(s.owner)}</option>
+        <option value="${P_DRIVER}" ${q.party===P_DRIVER?'selected':''}>مع ${esc(s.driver)}</option></select>
+      <button class="del" aria-label="شيل" onclick="S.quick.splice(${i},1);renderSettings()">✕</button></div>`).join('');
+  h+=`<button class="btn ghost" style="margin-top:10px" onclick="S.quick.push({note:'',amount:'',party:'${P_OWNER}'});renderSettings()">➕ ضيف اختيار</button></div>`;
+  h+=`<div class="btns"><button class="btn primary" onclick="saveSettings()">حفظ الإعدادات</button><button class="btn ghost" onclick="closeOverlay()">إلغاء</button></div>`;
+  $('sheet').innerHTML=h;
+  Object.keys(keep).forEach(id=>{$(id).value=keep[id]});
+}
+async function saveSettings(){
+  const s=S.st.settings, v=id=>$(id).value.trim();
+  const d={quick:S.quick.map(q=>({note:q.note.trim(),amount:String(q.amount).trim(),party:q.party}))};
+  if(d.quick.some(q=>!q.note)) return toast('فيه اختيار سريع من غير اسم، اكتبه أو شيله');
+  if(v('pO1')||v('pO2')){
+    if(v('pO1')!==v('pO2')) return toast('رقمك الجديد مش زي التأكيد، اكتبه تاني');
+    if(!/^\d{4,8}$/.test(v('pO1'))) return toast('الرقم السري لازم يكون أرقام بس، من 4 لـ 8 أرقام');
+    d.pinOwner=v('pO1');
+  }
+  if(v('pD1')||v('pD2')){
+    if(v('pD1')!==v('pD2')) return toast('رقم '+s.driver+' الجديد مش زي التأكيد، اكتبه تاني');
+    if(!/^\d{4,8}$/.test(v('pD1'))) return toast('الرقم السري لازم يكون أرقام بس، من 4 لـ 8 أرقام');
+    d.pinDriver=v('pD1');
+  }
+  loading(true);
+  try{
+    const st=await call('api_settings',S.pin,d);
+    if(d.pinOwner){S.pin=d.pinOwner;store('truck_pin',d.pinOwner);}
+    closeOverlay(); apply(st);
+    toast(d.pinDriver?`اتحفظ ✓ — ابعت لـ ${s.driver} رقمه الجديد: ${d.pinDriver}`:'اتحفظت الإعدادات ✓');
+  }catch(e){toast(e)}finally{loading(false)}
+}
+
 /* ---------- صورة الوصل ---------- */
 function pickPhoto(){
   const n=document.getElementById('fNote'); if(n) S.form.note=n.value;
