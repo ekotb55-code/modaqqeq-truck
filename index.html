@@ -102,6 +102,10 @@
   .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .seg button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;font-weight:700;cursor:pointer;color:var(--ink)}
   .seg button.on{border-color:var(--blue);background:#e8f0fe;color:var(--blue)}
+  .seg.three{grid-template-columns:1fr 1fr 1fr}
+  .seg.three button{padding:10px 4px;font-size:15px}
+  .seg.three button span{display:block;font-size:22px}
+  .net .pay{margin-top:12px;background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:15px}
   .chips{display:flex;flex-wrap:wrap;gap:7px}
   .chip{border:1.5px solid var(--line);background:#f7f9fc;border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
   .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -255,6 +259,7 @@
 const T_WORK='شغل', T_EXP='مصروف', T_TR='تسليم فلوس', T_CARRY='رصيد سابق';
 const P_OWNER='المالك', P_DRIVER='السواق';
 const TR_D2O='من السواق للمالك', TR_O2D='من المالك للسواق';
+const PAY_METHODS=[['نقدي','💵'],['إنستا باي','📲'],['محفظة','👛']];
 const S={pin:'', st:null, form:null, histView:'list'};
 
 /* ---------- أدوات ---------- */
@@ -334,7 +339,8 @@ function apply(st){
   const lbl=m.net>0?`${esc(s.driver)} ليه عند ${esc(s.owner)}`:(m.net<0?`${esc(s.driver)} عليه لـ ${esc(s.owner)}`:'خالصين ✓');
   $('netCard').innerHTML=`<div class="net ${cls}"><div class="lbl">${lbl}</div>
     <div class="amt">${m.net===0?'0':fmt(m.net)} <small style="font-size:18px">ج</small></div>
-    <div class="sub">${m.count?`من ${dateAr(m.from)} لـ ${dateAr(m.to)} · ${m.count} حركة`:'لسه مفيش حركات في التصفية دي'}</div></div>`;
+    <div class="sub">${m.count?`من ${dateAr(m.from)} لـ ${dateAr(m.to)} · ${m.count} حركة`:'لسه مفيش حركات في التصفية دي'}</div>
+    ${owner&&m.net!==0?`<button class="pay" onclick="openPay(false)">${esc(payLabel(m.net))}</button>`:''}</div>`;
 
   const rows=[];
   rows.push(['إجمالي الشغل',fmt(m.total),'',`مع ${esc(s.owner)} ${fmt(m.workOwner)} · مع ${esc(s.driver)} ${fmt(m.workDriver)}`]);
@@ -361,7 +367,7 @@ function itemHtml(e,canDel){
   let ic='w',em='🚚',title=e.note,sub='',amt=fmt(e.amount),col='';
   if(e.type===T_WORK){sub='الفلوس مع '+nm(e.party);col='plus'}
   else if(e.type===T_EXP){ic='e';em='⛽';title=e.cat+(e.note?' · '+e.note:'');sub='دفعه '+nm(e.party);col='minus'}
-  else if(e.type===T_TR){ic='t';em='🔁';title=e.party===TR_D2O?`${s.driver} سلّم لـ ${s.owner}`:`${s.owner} ادّى لـ ${s.driver}`;sub=e.note||'تسليم فلوس'}
+  else if(e.type===T_TR){ic='t';em='🔁';title=e.party===TR_D2O?`${s.driver} سلّم لـ ${s.owner}`:`${s.owner} ادّى لـ ${s.driver}`;sub=[methodText(e.method),e.note].filter(Boolean).join(' · ')||'تسليم فلوس'}
   else if(e.type===T_CARRY){ic='c';em='📌';title=e.note||'رصيد سابق';sub=e.amount>0?'ليه':'عليه';col=e.amount>0?'plus':'minus'}
   const allowed=canDel&&(owner||(e.by===P_DRIVER&&e.type!==T_CARRY));
   return `<div class="item"><div class="ic ${ic}">${em}</div><div class="tx"><b>${bd(title)}</b>
@@ -370,8 +376,8 @@ function itemHtml(e,canDel){
 }
 
 /* ---------- نموذج الإضافة ---------- */
-function openForm(type){
-  S.form={type,party:'',cat:'',note:'',amount:'',date:S.st.today};
+function openForm(type,pre){
+  S.form=Object.assign({type,party:'',cat:'',note:'',amount:'',method:'',date:S.st.today},pre||{});
   renderForm();
   $('overlay').classList.remove('center');
   $('overlay').classList.remove('hidden');
@@ -403,6 +409,8 @@ function renderForm(){
       `<button class="${f.party===TR_D2O?'on':''}" onclick="setParty('${TR_D2O}')">${esc(s.driver)} سلّم لـ ${esc(s.owner)}</button>`+
       `<button class="${f.party===TR_O2D?'on':''}" onclick="setParty('${TR_O2D}')">${esc(s.owner)} ادّى لـ ${esc(s.driver)}</button></div>`;
     h+=amountField();
+    h+=`<label class="f">طريقة الدفع</label><div class="seg three">`+PAY_METHODS.map(p=>
+      `<button class="${f.method===p[0]?'on':''}" onclick="setMethod('${p[0]}')"><span>${p[1]}</span>${p[0]}</button>`).join('')+`</div>`;
     h+=`<label class="f">ملاحظة (اختياري)</label><input class="in" id="fNote" placeholder="مثلاً: تسوية الأسبوع / سلفة" value="${esc(f.note)}" oninput="S.form.note=this.value">`;
   }
   h+=`<label class="f">التاريخ</label><input class="in" type="date" id="fDate" max="${S.st.today}" value="${esc(f.date)}" onchange="S.form.date=this.value">`;
@@ -416,6 +424,14 @@ function amountField(){
 }
 function setParty(p){S.form.party=p;renderForm()}
 function setCat(c){S.form.cat=c;renderForm()}
+function setMethod(m){S.form.method=m;renderForm()}
+function methodText(m){const p=PAY_METHODS.find(x=>x[0]===m);return p?p[1]+' '+p[0]:''}
+function payLabel(net){const s=S.st.settings;return net>0?`💸 ادفع لـ ${s.driver} ${fmt(net)} ج`:`💸 ${s.driver} يسلّم ${fmt(net)} ج`}
+function openPay(fromClose){
+  const m=S.st.summary;
+  if(!m.net) return toast('الحساب خالص، مفيش فلوس تتدفع');
+  openForm(T_TR,{party:m.net>0?TR_O2D:TR_D2O,amount:String(Math.abs(m.net)),note:'تسوية '+S.st.nextName,fromClose:!!fromClose});
+}
 function pickSug(i){const g=S.st.suggestions[i];Object.assign(S.form,{note:g.note,amount:String(g.amount),party:g.party});renderForm()}
 
 function delta(f){
@@ -439,10 +455,12 @@ async function saveForm(){
   if(f.type===T_EXP&&!f.cat) return toast('اختار بند المصروف');
   if(!(Number(f.amount)>0)) return toast('اكتب المبلغ');
   if(!f.party) return toast(f.type===T_WORK?'اختار الفلوس مع مين':(f.type===T_EXP?'اختار مين اللي دفع':'اختار الفلوس راحت لمين'));
+  if(f.type===T_TR&&!f.method) return toast('اختار طريقة الدفع');
   loading(true);
   try{
-    const st=await call('api_add',S.pin,{type:f.type,amount:f.amount,party:f.party,cat:f.cat,note:f.note,date:f.date});
+    const st=await call('api_add',S.pin,{type:f.type,amount:f.amount,party:f.party,cat:f.cat,note:f.note,date:f.date,method:f.method});
     apply(st); closeOverlay(); toast('اتسجل ✓');
+    if(f.fromClose) setTimeout(openClose,350);
   }catch(e){toast(e)}finally{loading(false)}
 }
 
@@ -467,6 +485,7 @@ function openClose(){
       <div class="row"><span class="k">نصيب ${esc(s.driver)}</span><span class="v">${fmt(m.share)}</span></div>
       <div class="row total"><span class="k">الصافي</span><span class="v">${esc(netText(m.net))}</span></div></div>
     <p class="hint" style="font-size:14px">${carry}</p>
+    ${m.net!==0?`<button class="btn primary" style="background:var(--green)" onclick="openPay(true)">${esc(payLabel(m.net))}</button>`:''}
     <label class="f">اسم التصفية</label><input class="in" id="cName" value="${esc(st.nextName)}">
     <label class="f">ملاحظات (اختياري)</label><input class="in" id="cNotes">
     <div class="btns"><button class="btn primary" onclick="doClose()">اقفل التصفية</button><button class="btn ghost" onclick="closeOverlay()">إلغاء</button></div>`;
@@ -541,6 +560,8 @@ function shareWa(){
   if(m.d2o) t+=`\n+ سلّم لـ ${s.owner}: ${fmt(m.d2o)}`;
   if(m.o2d) t+=`\n− خد من ${s.owner}: ${fmt(m.o2d)}`;
   if(m.carry) t+=`\nرصيد سابق: ${m.carry<0?'-':''}${fmt(m.carry)}`;
+  const trs=st.entries.filter(e=>e.type===T_TR);
+  if(trs.length){ t+=`\n\n💸 التسليمات:`; trs.forEach(e=>{ t+=`\n• ${dateAr(e.date)}: ${e.party===TR_D2O?s.driver+' سلّم لـ '+s.owner:s.owner+' ادّى لـ '+s.driver} ${fmt(e.amount)}${e.method?' ('+e.method+')':''}`; }); }
   t+=`\n\n✅ الصافي: ${netText(m.net)}`;
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }

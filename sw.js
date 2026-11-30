@@ -1,5 +1,5 @@
 // بيخلّي التطبيق يفتح بسرعة وحتى لو النت ضعيف. البيانات نفسها دايمًا بتيجي من الشيت.
-const CACHE = 'truck-v3';
+const CACHE = 'truck-v4';
 const SHELL = ['./', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
