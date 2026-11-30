@@ -106,6 +106,14 @@
   .status span{font-size:24px}
   .status small{display:block;font-weight:600;opacity:.85}
   .stack{display:grid;gap:10px;margin-top:14px}
+  .addrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .addrow button{border:1.5px dashed #9fb7d9;background:#f5f9ff;border-radius:12px;padding:10px 4px;font-weight:700;color:var(--blue);cursor:pointer}
+  .photo-box{margin-top:6px;display:flex;align-items:center;gap:10px}
+  .photo-box img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+  .photo-btn{border:1.5px dashed #9fb7d9;background:#f5f9ff;border-radius:12px;padding:10px 14px;font-weight:700;color:var(--blue);cursor:pointer}
+  .cam{background:none;border:0;font-size:20px;padding:4px;cursor:pointer}
+  .viewer img{width:100%;border-radius:12px;display:block}
+  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-inline-start:4px;background:#fff4d6;color:#8a5a00}
 
   /* الشيت اللي بيطلع من تحت */
   .overlay{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -230,6 +238,7 @@
 <section id="main" class="hidden">
   <header>
     <div class="t"><b id="hTruck">العربية</b><small id="hRole"></small></div>
+    <button class="icon-btn" onclick="shareApp()" aria-label="مشاركة التطبيق">📤</button>
     <button class="icon-btn" onclick="toggleSound()" aria-label="الصوت" data-snd>🔊</button>
     <button class="icon-btn" onclick="refresh()" aria-label="تحديث">⟳</button>
     <button class="icon-btn" onclick="logout()" aria-label="خروج">⎋</button>
@@ -357,7 +366,7 @@ function breakdownHtml(m,owner){
   html+=`<div class="row total"><div class="k">= الصافي ${m.net>0?'ليه':(m.net<0?'عليه':'')}</div><div class="v ${m.net>0?'plus':(m.net<0?'minus':'')}">${fmt(m.net)}</div></div>`;
   if(owner){
     html+=`<div class="row"><div class="k">مصاريف دفعها ${esc(s.owner)}</div><div class="v">${fmt(m.expOwner)}</div></div>`;
-    html+=`<div class="row"><div><div class="k">صافي ${esc(s.owner)}</div><div class="hint">الشغل − نصيب السواق − كل المصاريف</div></div><div class="v ${m.ownerProfit<0?'minus':''}">${m.ownerProfit<0?'-':''}${fmt(m.ownerProfit)}</div></div>`;
+    html+=`<div class="row"><div><div class="k">صافي ${esc(s.owner)}</div><div class="hint">الشغل − نصيب ${esc(s.driver)} − كل المصاريف</div></div><div class="v ${m.ownerProfit<0?'minus':''}">${m.ownerProfit<0?'-':''}${fmt(m.ownerProfit)}</div></div>`;
   }
   return html;
 }
@@ -366,7 +375,7 @@ function apply(st){
   S.st=st;
   const s=st.settings, owner=st.role==='owner', c=st.current, m=st.currentSummary;
   $('hTruck').textContent=s.truck;
-  $('hRole').textContent=owner?('دخلت كـ '+s.owner+' (المالك)'):('دخلت كـ '+s.driver+' (السواق)');
+  $('hRole').textContent='دخلت كـ '+(owner?s.owner:s.driver);
 
   $('importBox').innerHTML=st.canImport?`<div class="banner"><b>📥 عندك بيانات قديمة في نفس الشيت</b>
     <div class="hint">التصفيات والإيرادات والمصروفات اللي كنت بتسجلها قبل كده. تقدر تنقلها للتطبيق مرة واحدة، وهتتوزّع على أسابيعها وتتعلّم إنها اتحاسبت.</div>
@@ -390,7 +399,7 @@ function apply(st){
   let html='', lastMonth='';
   st.weeks.forEach(w=>{
     if(w.monthLabel!==lastMonth){html+=`<div class="month">📅 ${esc(w.monthLabel)}</div>`;lastMonth=w.monthLabel;}
-    const badge=w.isCurrent&&!w.settled?'<span class="badge now">🟢 الأسبوع ده</span>':(w.settled?`<span class="badge done">✅ اتحاسبت${w.method?' · '+esc(w.method):''}</span>`:(w.count?'<span class="badge wait">⏳ لسه</span>':'<span class="badge now">مفيش حركات</span>'));
+    const badge=w.isCurrent&&!w.settled?'<span class="badge now">🟢 الأسبوع ده</span>':(w.settled?`<span class="badge done">✅ اتحاسبت${w.method?' · '+esc(w.method):''}</span>`:'<span class="badge wait">⏳ لسه'+(w.count?'':' · مفيش حركات')+'</span>');
     const col=w.settled?'':(w.net>0?'plus':(w.net<0?'minus':''));
     html+=`<div class="item click" onclick="openWeek('${w.key}')"><div class="ic c">🗓️</div>
       <div class="tx"><b>${esc(w.name)}</b><small>${bd(weekRange(w.key))}</small><div>${badge}</div></div>
@@ -417,12 +426,14 @@ function renderWeek(){
   $('wTitle').textContent=w.name;
   $('wSub').textContent=weekRange(w.key);
   let h='';
-  if(w.settled) h+=`<div class="status done"><span>✅</span><div>اتحاسبت${w.settledAt?' يوم '+dateAr(w.settledAt):''}<small>${w.method?'طريقة الدفع: '+esc(w.method):''}${d.notes?' · '+bd(d.notes):''}</small></div></div>`;
+  if(w.settled) h+=`<div class="status done"><span>✅</span><div>اتحاسبت${w.settledAt&&w.method!=='قبل التطبيق'?' يوم '+dateAr(w.settledAt):''}<small>${w.method?'طريقة الدفع: '+esc(w.method):''}${d.notes?' · '+bd(d.notes):''}</small></div></div>`;
   else if(w.isCurrent) h+=`<div class="status now"><span>🟢</span><div>الأسبوع ده لسه شغال<small>بيتقفل يوم الخميس ${dayMon(w.key)}</small></div></div>`;
   else h+=`<div class="status wait"><span>⏳</span><div>لسه ما اتحاسبش<small>${esc(netText(m.net))}</small></div></div>`;
   h+=`<div class="card">${breakdownHtml(m,owner)}</div>`;
+  if(!w.settled) h+=`<div class="addrow"><button onclick="addInWeek('شغل')">➕ شغل</button><button onclick="addInWeek('مصروف')">➕ مصروف</button><button onclick="addInWeek('تسليم فلوس')">➕ تسليم</button></div>`;
   h+='<div class="stack">';
   if(!w.settled&&owner&&m.net!==0) h+=`<button class="btn green" onclick="payWeek('${w.key}',${m.net})">${esc(payLabel(m.net))}</button>`;
+  if(!w.settled&&owner&&!w.isCurrent) h+=`<button class="btn ghost" onclick="settleOutside()">✅ اتحاسبنا عليه برا التطبيق</button>`;
   if(!w.settled&&owner&&m.net===0&&m.count) h+=`<button class="btn primary" onclick="settleWeek()">✅ علّم الأسبوع ده اتحاسبت</button>`;
   if(w.settled&&owner) h+=`<button class="btn ghost" onclick="unsettleWeek()">↩️ فك التحاسب (علشان تعدّل)</button>`;
   h+=`<button class="btn ghost" onclick="shareWa()">مشاركة حساب الأسبوع واتساب</button></div>`;
@@ -438,9 +449,11 @@ function itemHtml(e,canDel){
   else if(e.type===T_EXP){ic='e';em='⛽';title=e.cat+(e.note?' · '+e.note:'');sub='دفعه '+nm(e.party);col='minus'}
   else if(e.type===T_TR){ic='t';em='🔁';title=e.party===TR_D2O?`${s.driver} سلّم لـ ${s.owner}`:`${s.owner} ادّى لـ ${s.driver}`;sub=[methodText(e.method),e.note].filter(Boolean).join(' · ')||'تسليم فلوس'}
   const allowed=canDel&&(owner||e.by===P_DRIVER);
-  return `<div class="item"><div class="ic ${ic}">${em}</div><div class="tx"><b>${bd(title)}</b>
-    <small>${dateAr(e.date)} · ${bd(sub)}</small></div><div class="am ${col}">${amt}</div>
-    ${allowed?`<button class="del" aria-label="مسح" onclick="askDelete('${esc(e.id)}')">✕</button>`:''}</div>`;
+  const who=e.by===P_DRIVER?s.driver:(e.by===P_OWNER?s.owner:'');
+  return `<div class="item${allowed?' click':''}" ${allowed?`onclick="openEdit('${esc(e.id)}')"`:''}><div class="ic ${ic}">${em}</div><div class="tx"><b>${bd(title)}</b>
+    <small>${dateAr(e.date)} · ${bd(sub)}${who?' · سجّلها '+esc(who):''}${e.edited?'<span class="tag">✏️ اتعدّلت</span>':''}</small></div><div class="am ${col}">${amt}</div>
+    ${e.photo?`<button class="cam" aria-label="صورة الوصل" onclick="event.stopPropagation();viewPhoto('${esc(e.id)}')">📷</button>`:''}
+    ${allowed?`<button class="del" aria-label="تعديل" onclick="event.stopPropagation();openEdit('${esc(e.id)}')">✏️</button>`:''}</div>`;
 }
 
 async function afterChange(st){
@@ -459,7 +472,7 @@ function renderForm(){
   const f=S.form, s=S.st.settings;
   let h='';
   if(f.type===T_WORK){
-    h+='<h2>🚚 شغل جديد</h2>';
+    h+=f.edit?'<h2>✏️ تعديل نقلة</h2>':'<h2>🚚 شغل جديد</h2>';
     if(S.st.suggestions.length){
       h+='<label class="f">اختيار سريع</label><div class="chips">'+S.st.suggestions.map((g,i)=>
         `<button class="chip ${f.note===g.note?'on':''}" onclick="pickSug(${i})">${esc(g.note)}<small>${fmt(g.amount)}</small></button>`).join('')+'</div>';
@@ -467,18 +480,22 @@ function renderForm(){
     h+=`<label class="f">البيان</label><input class="in" id="fNote" placeholder="مثلاً: نقلة ام شروق" value="${esc(f.note)}" oninput="S.form.note=this.value">`;
     h+=amountField();
     h+=`<label class="f">الفلوس مع مين؟</label><div class="seg">
-      <button class="${f.party===P_OWNER?'on':''}" onclick="setParty('${P_OWNER}')">${esc(s.owner)} (المالك)</button>
-      <button class="${f.party===P_DRIVER?'on':''}" onclick="setParty('${P_DRIVER}')">${esc(s.driver)} (السواق)</button></div>`;
+      <button class="${f.party===P_OWNER?'on':''}" onclick="setParty('${P_OWNER}')">${esc(s.owner)}</button>
+      <button class="${f.party===P_DRIVER?'on':''}" onclick="setParty('${P_DRIVER}')">${esc(s.driver)}</button></div>`;
   }else if(f.type===T_EXP){
-    h+='<h2>⛽ مصروف</h2><label class="f">البند</label><div class="chips">'+s.cats.map(c=>
+    h+=(f.edit?'<h2>✏️ تعديل مصروف</h2>':'<h2>⛽ مصروف</h2>')+'<label class="f">البند</label><div class="chips">'+s.cats.concat(f.cat&&!s.cats.includes(f.cat)?[f.cat]:[]).map(c=>
       `<button class="chip ${f.cat===c?'on':''}" onclick="setCat(this.textContent)">${esc(c)}</button>`).join('')+'</div>';
     h+=amountField();
     h+=`<label class="f">مين اللي دفع؟</label><div class="seg">
-      <button class="${f.party===P_DRIVER?'on':''}" onclick="setParty('${P_DRIVER}')">${esc(s.driver)} (السواق)</button>
-      <button class="${f.party===P_OWNER?'on':''}" onclick="setParty('${P_OWNER}')">${esc(s.owner)} (المالك)</button></div>`;
+      <button class="${f.party===P_DRIVER?'on':''}" onclick="setParty('${P_DRIVER}')">${esc(s.driver)}</button>
+      <button class="${f.party===P_OWNER?'on':''}" onclick="setParty('${P_OWNER}')">${esc(s.owner)}</button></div>`;
     h+=`<label class="f">ملاحظة (اختياري)</label><input class="in" id="fNote" placeholder="مثلاً: فلتر جاز + مصنعية" value="${esc(f.note)}" oninput="S.form.note=this.value">`;
+    h+=`<label class="f">صورة الوصل (اختياري)</label><div class="photo-box">`+
+      (f.photo?`<img src="${f.photo}" alt=""><button class="photo-btn" onclick="pickPhoto()">📷 غيّر الصورة</button><button class="cam" aria-label="شيل الصورة" onclick="S.form.photo='';renderForm()">✕</button>`
+        :(f.hasPhoto&&!f.removePhoto?`<button class="photo-btn" onclick="viewPhoto('${esc(f.edit)}')">👁️ شوف الوصل</button><button class="photo-btn" onclick="pickPhoto()">📷 غيّر</button>`
+        :`<button class="photo-btn" onclick="pickPhoto()">📷 صوّر الوصل</button>`))+`</div>`;
   }else{
-    h+=`<h2>🔁 ${f.settle?'دفع حساب الأسبوع':'تسليم فلوس'}</h2><label class="f">الفلوس راحت من مين لمين؟</label><div class="seg">`+
+    h+=`<h2>🔁 ${f.edit?'تعديل تسليم فلوس':(f.settle?'دفع حساب الأسبوع':'تسليم فلوس')}</h2><label class="f">الفلوس راحت من مين لمين؟</label><div class="seg">`+
       `<button class="${f.party===TR_D2O?'on':''}" onclick="setParty('${TR_D2O}')">${esc(s.driver)} سلّم لـ ${esc(s.owner)}</button>`+
       `<button class="${f.party===TR_O2D?'on':''}" onclick="setParty('${TR_O2D}')">${esc(s.owner)} ادّى لـ ${esc(s.driver)}</button></div>`;
     h+=amountField();
@@ -486,10 +503,11 @@ function renderForm(){
       `<button class="${f.method===p[0]?'on':''}" onclick="setMethod('${p[0]}')"><span>${p[1]}</span>${p[0]}</button>`).join('')+`</div>`;
     h+=`<label class="f">ملاحظة (اختياري)</label><input class="in" id="fNote" placeholder="مثلاً: سلفة" value="${esc(f.note)}" oninput="S.form.note=this.value">`;
   }
-  h+=`<label class="f">التاريخ</label><input class="in" type="date" id="fDate" max="${S.st.today}" value="${esc(f.date)}" onchange="S.form.date=this.value;updatePreview()">`;
+  h+=`<label class="f">التاريخ</label><input class="in" type="date" id="fDate" ${f.min?`min="${f.min}"`:''} max="${f.max||S.st.today}" value="${esc(f.date)}" onchange="S.form.date=this.value;updatePreview()">`;
   h+=`<div class="wkhint" id="fWeek"></div>`;
   h+=`<div class="preview" id="prev"></div>`;
-  h+=`<div class="btns"><button class="btn primary" onclick="saveForm()">حفظ</button><button class="btn ghost" onclick="closeOverlay()">إلغاء</button></div>`;
+  h+=`<div class="btns"><button class="btn primary" onclick="saveForm()">${f.edit?'حفظ التعديل':'حفظ'}</button><button class="btn ghost" onclick="closeOverlay()">إلغاء</button></div>`;
+  if(f.edit) h+=`<button class="btn danger" style="margin-top:8px" onclick="askDelete('${esc(f.edit)}')">🗑️ امسح الحركة دي</button>`;
   $('sheet').innerHTML=h;
   updatePreview();
 }
@@ -517,9 +535,10 @@ function delta(f){
 function updatePreview(){
   const wk=formWeek(), wEl=$('fWeek'), el=$('prev'); if(!el) return;
   if(wEl) wEl.textContent='📅 هيتسجل في: '+weekName(wk)+' ('+weekRange(wk)+')';
-  const d=delta(S.form);
+  let d=delta(S.form);
   if(d===null){el.textContent='اكتب المبلغ واختار الطرف علشان تشوف حساب الأسبوع بعد التسجيل';return}
-  el.innerHTML='حساب الأسبوع بعد التسجيل: <b>'+esc(netText(weekNetFor(wk)+d))+'</b>';
+  if(S.form.orig) d-=delta(S.form.orig)||0;
+  el.innerHTML='حساب الأسبوع بعد '+(S.form.edit?'التعديل':'التسجيل')+': <b>'+esc(netText(weekNetFor(wk)+d))+'</b>';
 }
 async function saveForm(){
   const f=S.form;
@@ -532,11 +551,12 @@ async function saveForm(){
   if(f.type===T_TR&&!f.method) return toast('اختار طريقة الدفع');
   loading(true);
   try{
-    const st=await call('api_add',S.pin,{type:f.type,amount:f.amount,party:f.party,cat:f.cat,note:f.note,date:f.date,method:f.method,week:f.week||'',settle:!!f.settle});
+    const body={type:f.type,amount:f.amount,party:f.party,cat:f.cat,note:f.note,date:f.date,method:f.method,week:f.week||'',settle:!!f.settle,photo:f.photo||''};
+    const st=f.edit?await call('api_edit',S.pin,f.edit,body):await call('api_add',S.pin,body);
     closeOverlay();
     await afterChange(st);
     const w=st.weeks.find(x=>x.key===formWeek());
-    toast(f.settle&&w&&w.settled?'اتدفع واتعلّم الأسبوع اتحاسبت ✅':'اتسجل ✓');
+    toast(f.edit?'اتعدّلت ✓':(f.settle&&w&&w.settled?'اتدفع واتعلّم الأسبوع اتحاسبت ✅':'اتسجل ✓'));
   }catch(e){toast(e)}finally{loading(false)}
 }
 
@@ -563,6 +583,74 @@ function unsettleWeek(){
 }
 
 /* ---------- مسح ---------- */
+function openEdit(id){
+  const e=(S.week?S.week.entries:[]).find(x=>x.id===id); if(!e) return;
+  const w=S.week.info;
+  const lim=e.type===T_TR?{}:{min:w.from,max:w.to<S.st.today?w.to:S.st.today};
+  openForm(e.type,Object.assign({edit:e.id,party:e.party,cat:e.cat,note:e.note,amount:String(e.amount),method:e.method,date:e.date,week:e.week,
+    hasPhoto:!!e.photo,orig:{type:e.type,party:e.party,amount:String(e.amount)}},lim));
+}
+function addInWeek(type){
+  const w=S.week.info, today=S.st.today;
+  const max=w.to<today?w.to:today;
+  const pre={week:w.key,date:max};
+  if(type!==T_TR){pre.min=w.from;pre.max=max;}
+  openForm(type,pre);
+}
+function settleOutside(){
+  const w=S.week.info, m=S.week.summary;
+  confirmBox('اتحاسبنا عليه برا التطبيق',`${esc(w.name)} هيتعلّم ✅ اتحاسبت من غير ما يتسجل دفع${m.net?` (الصافي ${esc(netText(m.net))})`:''}.`,'علّمه اتحاسبت',async()=>{
+    loading(true);
+    try{S.week=await call('api_settle',S.pin,w.key,'',true);renderWeek();apply(await call('api_state',S.pin));toast('اتعلّم اتحاسبت ✅')}
+    catch(e){toast(e)}finally{loading(false)}
+  });
+}
+/* ---------- صورة الوصل ---------- */
+function pickPhoto(){
+  const n=document.getElementById('fNote'); if(n) S.form.note=n.value;
+  const a=document.getElementById('fAmt'); if(a) S.form.amount=a.value;
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=async()=>{
+    const file=inp.files&&inp.files[0]; if(!file) return;
+    loading(true);
+    try{ S.form.photo=await shrink(file); S.form.removePhoto=false; renderForm(); }
+    catch(e){ toast('الصورة ما اتقرتش، جرّب صورة تانية'); }
+    finally{ loading(false); }
+  };
+  inp.click();
+}
+function shrink(file){
+  // تصغير الصورة علشان تترفع بسرعة حتى لو النت ضعيف
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      const max=1280, k=Math.min(1,max/Math.max(img.width,img.height));
+      const cv=document.createElement('canvas'); cv.width=Math.round(img.width*k); cv.height=Math.round(img.height*k);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg',.72));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej()};
+    img.src=url;
+  });
+}
+async function viewPhoto(id){
+  loading(true);
+  try{
+    const src=await call('api_photo',S.pin,id);
+    $('sheet').innerHTML=`<h2>📷 صورة الوصل</h2><div class="viewer"><img src="${src}" alt="صورة الوصل"></div>
+      <div class="btns" style="grid-template-columns:1fr"><button class="btn ghost" onclick="closeOverlay()">قفل</button></div>`;
+    $('overlay').classList.add('center');$('overlay').classList.remove('hidden');
+  }catch(e){toast(e)}finally{loading(false)}
+}
+
+/* ---------- مشاركة التطبيق ---------- */
+async function shareApp(){
+  const url=location.origin+location.pathname;
+  const text='🚚 حمّل تطبيق حساب العربية النقل من هنا، وبعد ما يفتح دوس «تثبيت التطبيق»:';
+  try{ if(navigator.share){ await navigator.share({title:'حساب العربية النقل',text,url}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  window.open('https://wa.me/?text='+encodeURIComponent(text+'\n'+url),'_blank');
+}
+
 function askDelete(id){
   const e=(S.week?S.week.entries:[]).find(x=>x.id===id); if(!e) return;
   confirmBox('مسح الحركة؟',`${esc(e.type)} · ${fmt(e.amount)} ج · ${dateAr(e.date)}`,'امسح',async()=>{
@@ -616,47 +704,73 @@ function ctxGet(){
   if(!actx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; try{actx=new AC()}catch(e){return null} }
   return actx;
 }
+let noiseB=null;
+function noise(c){
+  if(noiseB) return noiseB;
+  noiseB=c.createBuffer(1,c.sampleRate,c.sampleRate);
+  const d=noiseB.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  return noiseB;
+}
+// موتور ديزل: «تك تك تك» وهو داير، وبعدين «عنننن… عنننن» وهو بيدوس، ويهدى وهو بيقف
 function engine(c,t0){
   const at=t=>Math.max(c.currentTime,t0+t);
-  const o1=c.createOscillator(), o2=c.createOscillator(), f=c.createBiquadFilter(), g=c.createGain();
-  const lfo=c.createOscillator(), lg=c.createGain();
-  o1.type='sawtooth'; o2.type='square'; f.type='lowpass'; f.frequency.value=480; f.Q.value=5;
-  lfo.frequency.value=13; lg.gain.value=.06; lfo.connect(lg); lg.connect(g.gain);
-  o1.connect(f); o2.connect(f); f.connect(g); g.connect(c.destination);
-  // «عنننن… عنننن»: دوستين بنزين، وبعدين تهدى وهي بتقف
-  const P=[[0,46],[.15,60],[.8,92],[1.0,60],[1.6,96],[2.05,48],[2.4,40]];
+  const out=c.createGain(); out.connect(c.destination);
+  const comp=c.createDynamicsCompressor(); comp.connect(out);
+  // سرعة الطرقات (مرات الاحتراق في الثانية)
+  const P=[[0,9],[.3,12],[.85,34],[1.0,20],[1.55,40],[1.95,24],[2.2,11],[2.55,9]];
+  // دقّة الموتور: ضوضاء متفلترة بتتقطع على قد سرعة الطرقات
+  const ns=c.createBufferSource(); ns.buffer=noise(c); ns.loop=true;
+  const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=1.4;
+  const chop=c.createGain(); chop.gain.value=.5;
+  const pulse=c.createOscillator(); pulse.type='square';
+  const pg=c.createGain(); pg.gain.value=.5; pulse.connect(pg); pg.connect(chop.gain);
+  ns.connect(bp); bp.connect(chop); chop.connect(comp);
+  // جسم الموتور التقيل
+  const body=c.createOscillator(); body.type='sawtooth';
+  const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=7;
+  const bg=c.createGain(); bg.gain.value=.55; body.connect(lp); lp.connect(bg); bg.connect(comp);
+  const sub=c.createOscillator(); sub.type='sine';
+  const sg=c.createGain(); sg.gain.value=.6; sub.connect(sg); sg.connect(comp);
   P.forEach(([t,hz],i)=>{
-    if(i===0){o1.frequency.setValueAtTime(hz,at(0));o2.frequency.setValueAtTime(hz/2,at(0));}
-    else{o1.frequency.linearRampToValueAtTime(hz,at(t));o2.frequency.linearRampToValueAtTime(hz/2,at(t));}
+    const f=i?'linearRampToValueAtTime':'setValueAtTime';
+    pulse.frequency[f](hz,at(t)); body.frequency[f](hz*2,at(t)); sub.frequency[f](hz,at(t));
+    lp.frequency[f](120+hz*9,at(t)); bp.frequency[f](180+hz*12,at(t));
   });
-  g.gain.setValueAtTime(0,at(0)); g.gain.linearRampToValueAtTime(.22,at(.3)); g.gain.linearRampToValueAtTime(.3,at(1.6));
-  g.gain.linearRampToValueAtTime(.12,at(2.05)); g.gain.linearRampToValueAtTime(0,at(2.45));
-  [o1,o2,lfo].forEach(o=>{o.start(at(0));o.stop(at(2.5))});
+  out.gain.setValueAtTime(0,at(0)); out.gain.linearRampToValueAtTime(.55,at(.12));
+  out.gain.linearRampToValueAtTime(.7,at(1.55)); out.gain.linearRampToValueAtTime(.45,at(2.2));
+  out.gain.linearRampToValueAtTime(0,at(2.6));
+  [ns,pulse,body,sub].forEach(o=>{o.start(at(0));o.stop(at(2.65))});
 }
+// زمّارة نقل هوا: 3 نغمات تقيلة مع رعشة خفيفة
 function horn(c,at,dur){
   at=Math.max(at,c.currentTime);
-  const f=c.createBiquadFilter(), g=c.createGain();
-  f.type='lowpass'; f.frequency.value=1900; f.connect(g); g.connect(c.destination);
-  [311,370,622].forEach((hz,i)=>{
-    const o=c.createOscillator(); o.type=i===2?'square':'sawtooth'; o.frequency.value=hz; o.detune.value=i?4:-4;
-    const og=c.createGain(); og.gain.value=i===2?.25:1; o.connect(og); og.connect(f);
-    o.start(at); o.stop(at+dur+.06);
+  const out=c.createGain(); out.connect(c.destination);
+  const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2600; lp.connect(out);
+  const sh=c.createWaveShaper(); const k=new Float32Array(256);
+  for(let i=0;i<256;i++){const x=i/128-1;k[i]=Math.tanh(2.2*x);} sh.curve=k; sh.connect(lp);
+  const vib=c.createOscillator(); vib.frequency.value=6; const vg=c.createGain(); vg.gain.value=4; vib.connect(vg);
+  [185,233,277].forEach(hz=>{
+    const o=c.createOscillator(); o.type='sawtooth'; o.frequency.value=hz; vg.connect(o.frequency);
+    const og=c.createGain(); og.gain.value=.33; o.connect(og); og.connect(sh);
+    o.frequency.setValueAtTime(hz*.94,at); o.frequency.linearRampToValueAtTime(hz,at+.06);
+    o.start(at); o.stop(at+dur+.1);
   });
-  g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(.13,at+.02);
-  g.gain.setValueAtTime(.13,at+dur-.03); g.gain.linearRampToValueAtTime(0,at+dur+.05);
+  vib.start(at); vib.stop(at+dur+.1);
+  out.gain.setValueAtTime(0,at); out.gain.linearRampToValueAtTime(.22,at+.03);
+  out.gain.setValueAtTime(.22,at+dur-.05); out.gain.linearRampToValueAtTime(0,at+dur+.08);
 }
 let introPlayed=false;
 function playIntro(){
   if(introPlayed||!soundOn()) return;
   const c=ctxGet(); if(!c||c.state!=='running') return;
   const el=(Date.now()-t0)/1000;
-  if(el>4.5) return;           // الانترو خلص خلاص
+  if(el>5) return;           // الانترو خلص خلاص
   introPlayed=true;
   try{
     const base=c.currentTime-el;  // نظبط الصوت على حركة العربية
     if(el<2) engine(c,base);
-    horn(c,Math.max(c.currentTime+.03,base+2.15),.26);
-    horn(c,Math.max(c.currentTime+.38,base+2.5),.42);
+    horn(c,Math.max(c.currentTime+.03,base+2.2),.3);
+    horn(c,Math.max(c.currentTime+.45,base+2.62),.55);
   }catch(e){}  // أي مشكلة في الصوت ما توقفش التطبيق
 }
 function unlockAudio(){
