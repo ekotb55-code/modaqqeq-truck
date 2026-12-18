@@ -439,19 +439,17 @@ function apply(st){
     <div class="hint">التصفيات والإيرادات والمصروفات اللي كنت بتسجلها قبل كده. تقدر تنقلها للتطبيق مرة واحدة، وهتتوزّع على أسابيعها وتتعلّم إنها اتحاسبت.</div>
     <button class="btn ghost" style="margin-top:10px" onclick="doImport()">انقل البيانات القديمة</button></div>`:'';
 
-  const cls=m.net>0?'pos':(m.net<0?'neg':'zero');
-  const lbl=m.net>0?`${esc(s.driver)} ليه عند ${esc(s.owner)}`:(m.net<0?`${esc(s.driver)} عليه لـ ${esc(s.owner)}`:'خالصين ✓');
+  const bal=r2(st.balance||0), past=r2(bal-(c.settled?0:m.net));
+  const cls=bal>0?'pos':(bal<0?'neg':'zero');
+  const lbl=bal>0?`إجمالي اللي لـ ${esc(s.driver)} عند ${esc(s.owner)}`:(bal<0?`${esc(s.driver)} عليه لـ ${esc(s.owner)}`:'حساب '+esc(s.driver)+' خالص ✓');
   $('netCard').innerHTML=`<div class="net ${cls}" onclick="openWeek('${c.key}')">
-    <div class="wk"><b>🟢 ${esc(c.name)}</b><span>${c.settled?'✅ اتحاسبت':'الأسبوع ده'}</span></div>
-    <div class="sub">${weekRange(c.key)}</div>
+    <div class="wk"><b>💰 حساب ${esc(s.driver)} المتراكم</b><span>لحد النهارده</span></div>
     <div class="lbl">${lbl}</div>
-    <div class="amt">${m.net===0?'0':fmt(m.net)} <small style="font-size:18px">ج</small></div>
-    <div class="sub">${m.count?`شغل ${fmt(m.total)} ج · ${m.count} حركة · دوس للتفاصيل`:'لسه مفيش حركات في الأسبوع ده'}</div>
-    ${owner&&m.net!==0&&!c.settled?`<button class="pay" onclick="event.stopPropagation();payWeek('${c.key}',${m.net})">${esc(payLabel(m.net))}</button>`:''}</div>`;
-
-  $('owedBox').innerHTML=st.outWeeks?`<div class="owed"><div class="ic">⏳</div><div>
-    <b>${st.outWeeks===1?'أسبوع واحد فات لسه ما اتحاسبش':st.outWeeks+' أسابيع فاتت لسه ما اتحاسبتش'}</b>
-    <span class="${st.outstanding>0?'plus':'minus'}" style="font-weight:800">إجمالي المتبقي: ${esc(netText(st.outstanding))}</span></div></div>`:'';
+    <div class="amt">${bal===0?'0':fmt(bal)} <small style="font-size:18px">ج</small></div>
+    <div class="sub">🟢 ${esc(c.name)}: ${c.settled?'✅ اتحاسبت':esc(signed(m.net))}${st.outWeeks?` · ⏳ ${st.outWeeks===1?'أسبوع فات':st.outWeeks+' أسابيع فاتت'}: ${esc(signed(past))}`:''}</div>
+    <div class="sub">${m.count?`الأسبوع ده: شغل ${fmt(m.total)} ج · ${m.count} حركة · دوس للتفاصيل`:'لسه مفيش حركات في الأسبوع ده · دوس للتفاصيل'}</div>
+    ${owner&&bal>0?`<button class="pay" onclick="event.stopPropagation();openPayDriver()">💵 ادفع لـ ${esc(s.driver)}</button>`:''}</div>`;
+  $('owedBox').innerHTML='';
 
   // الأسابيع متقسّمة على الشهور
   let html='', lastMonth='';
@@ -505,6 +503,7 @@ function itemHtml(e,canDel){
   let ic='w',em='🚚',title=e.note,sub='',amt=fmt(e.amount),col='';
   if(e.type===T_WORK){sub='الفلوس مع '+nm(e.party);col='plus';if(e.bonus)amt=fmt(e.amount)+'<span class="bon">+'+fmt(e.bonus)+'</span>'}
   else if(e.type===T_EXP){ic='e';em='⛽';title=e.cat+(e.note?' · '+e.note:'');sub='دفعه '+nm(e.party);col='minus'}
+  else if(e.type===T_TR&&e.method==='ترحيل'){ic='t';em='↪️';title='ترحيل رصيد';sub=e.note||'';col=e.party===TR_O2D?'minus':'plus'}
   else if(e.type===T_TR){ic='t';em='🔁';title=e.party===TR_D2O?`${s.driver} سلّم لـ ${s.owner}`:`${s.owner} ادّى لـ ${s.driver}`;sub=[methodText(e.method),e.note].filter(Boolean).join(' · ')||'تسليم فلوس'}
   const allowed=canDel&&(owner||e.by===P_DRIVER||e.by===BY_AUTO);
   const who=e.by===P_DRIVER?s.driver:(e.by===P_OWNER?s.owner:'');
@@ -630,6 +629,59 @@ async function saveForm(){
 }
 
 /* ---------- الدفع والتحاسب ---------- */
+function signed(n){n=r2(n);return n>0?'ليه '+fmt(n):(n<0?'عليه '+fmt(n):'خالص')}
+/* ---------- دفع حساب وليد المتراكم: بيسدّ الأقدم الأول ---------- */
+function openPayDriver(){
+  const b=r2(S.st.balance||0);
+  S.pd={amount:b>0?String(b):'',method:'',note:''};
+  renderPayDriver();
+}
+function payPlan(amount){
+  let p=r2(Number(amount)||0), carry=0; const out=[];
+  const ws=S.st.weeks.filter(w=>!w.settled).slice().sort((a,b)=>a.key<b.key?-1:1);
+  for(const w of ws){
+    let n=r2(w.net+carry); carry=0;
+    if(w.isCurrent){ if(p>0) out.push({w,pay:p,left:r2(n-p),cur:true}); p=0; break; }
+    if(n<=0){ if(n<0) carry=n; out.push({w,pay:0,left:0,close:true,neg:n}); continue; }
+    if(p<=0) break;
+    const pay=r2(Math.min(p,n)); p=r2(p-pay); out.push({w,pay,left:r2(n-pay)});
+    if(pay<n) break;
+  }
+  return out;
+}
+function renderPayDriver(){
+  const f=S.pd, s=S.st.settings, bal=r2(S.st.balance||0);
+  let h=`<h2>💵 ادفع لـ ${esc(s.driver)}</h2><div class="hint">الدفعة بتسدّ أقدم أسبوع الأول، واللي يفضل يروح للأسبوع اللي بعده</div>`;
+  h+=`<label class="f">المبلغ</label><input class="in big" id="pdAmt" type="number" inputmode="decimal" min="0" value="${esc(f.amount)}" oninput="S.pd.amount=this.value;renderPlan()">`;
+  h+=`<div class="hint">المتبقي كله: ${fmt(bal)} ج</div>`;
+  h+=`<label class="f">طريقة الدفع</label><div class="seg three">`+PAY_METHODS.map(p=>`<button class="${f.method===p[0]?'on':''}" onclick="keepPD();S.pd.method='${p[0]}';renderPayDriver()"><span>${p[1]}</span>${p[0]}</button>`).join('')+`</div>`;
+  h+=`<label class="f">ملاحظة (اختياري)</label><input class="in" id="pdNote" value="${esc(f.note)}" oninput="S.pd.note=this.value">`;
+  h+=`<div id="pdPlan" class="sec"></div>`;
+  h+=`<div class="btns"><button class="btn primary" onclick="savePayDriver()">ادفع</button><button class="btn ghost" onclick="closeOverlay()">إلغاء</button></div>`;
+  $('sheet').innerHTML=h; renderPlan();
+  $('overlay').classList.remove('center'); $('overlay').classList.remove('hidden');
+}
+function keepPD(){const a=document.getElementById('pdAmt'); if(a) S.pd.amount=a.value; const n=document.getElementById('pdNote'); if(n) S.pd.note=n.value;}
+function renderPlan(){
+  const el=document.getElementById('pdPlan'); if(!el) return;
+  const amt=r2(Number(S.pd.amount)||0);
+  if(!(amt>0)){el.innerHTML='';return;}
+  const plan=payPlan(amt), bal=r2(S.st.balance||0);
+  el.innerHTML='<h4>الدفعة هتتوزع كده:</h4>'+plan.map(x=>x.close
+    ?`<div class="row"><span>${esc(x.w.name)}</span><b>${x.neg<0?'يترحّل '+fmt(x.neg)+' و':''}يتقفل ✅</b></div>`
+    :`<div class="row"><span>${esc(x.w.name)}</span><b>${fmt(x.pay)} ج ${x.cur?(x.left>0?'· يفضل '+fmt(x.left):(x.left<0?'· زيادة '+fmt(x.left):'· خالص')):(x.left===0?'· يتقفل ✅':'· يفضل '+fmt(x.left)+' ⏳')}</b></div>`).join('')
+    +`<div class="row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span>المتبقي بعد الدفعة</span><b>${esc(signed(r2(bal-amt)))}</b></div>`;
+}
+async function savePayDriver(){
+  keepPD(); const f=S.pd;
+  if(!(Number(f.amount)>0)) return toast('اكتب المبلغ');
+  if(!f.method) return toast('اختار طريقة الدفع');
+  loading(true);
+  try{
+    const st=await call('api_pay_driver',S.pin,f.amount,f.method,f.note);
+    closeOverlay(); apply(st); toast('اتدفع واتوزّع على الأسابيع ✓');
+  }catch(e){toast(e)}finally{loading(false)}
+}
 function payWeek(key,net){
   if(!net) return toast('الحساب خالص، مفيش فلوس تتدفع');
   openForm(T_TR,{party:net>0?TR_O2D:TR_D2O,amount:String(Math.abs(net)),week:key,settle:true,note:'حساب '+weekName(key)});
@@ -883,9 +935,9 @@ async function openClient(quiet){
     h+=`<div class="stack"><button class="btn green" onclick="openClientPay(${d.balance})">💵 ${esc(d.name)} سدّد</button></div>`;
     h+=`<h3>الحركات <small>${d.items.length?d.items.length+' حركة':''}</small></h3>`;
     h+=d.items.length?d.items.map(i=>i.kind===L_PAY
-      ?`<div class="item"><div class="ic t">💵</div><div class="tx"><b>سداد${i.note?' · '+bd(i.note):''}</b><small>${dateAr(i.date)} · ${esc(methodText(i.method))}</small></div><div class="am plus">${fmt(i.amount)}</div>
+      ?`<div class="item"><div class="ic t">💵</div><div class="tx"><b>سداد${i.note?' · '+bd(i.note):''}</b><small>${dateAr(i.date)}${i.weekName?' · '+esc(i.weekName):''} · ${esc(methodText(i.method))}</small></div><div class="am plus">${fmt(i.amount)}</div>
          <button class="del" aria-label="مسح" onclick="askLedgerDelete('${esc(i.id)}','client')">✕</button></div>`
-      :`<div class="item click" onclick="openWeek('${i.week}')"><div class="ic w">🚚</div><div class="tx"><b>${bd(i.note)}</b><small>${dateAr(i.date)} · ${fmt(i.base)}${i.bonus?' + '+fmt(i.bonus)+' لـ '+esc(s.driver):''}</small></div><div class="am minus">${fmt(i.amount)}</div></div>`).join('')
+      :`<div class="item click" onclick="openWeek('${i.week}')"><div class="ic w">🚚</div><div class="tx"><b>${bd(i.note)}</b><small>${dateAr(i.date)} · ${esc(i.weekName||weekName(i.week))}<br>${fmt(i.base)}${i.bonus?' + '+fmt(i.bonus)+' لـ '+esc(s.driver):''}</small></div><div class="am minus">${fmt(i.amount)}</div></div>`).join('')
       :'<div class="empty">مفيش نقلات على '+esc(d.name)+' لسه.<br>أي نقلة «الفلوس مع '+esc(d.name)+'» هتظهر هنا.</div>';
     showPage('حساب '+d.name,'رصيد مستمر',h);
   }catch(e){toast(e)}finally{loading(false)}
