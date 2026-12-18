@@ -139,6 +139,9 @@
   .sec{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
   .sec h4{margin:0 0 4px;font-size:16px}
   .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-inline-start:4px;background:#fff4d6;color:#8a5a00}
+  .tag.auto{background:#e3efff;color:#0b4fa3}
+  .arow{display:grid;grid-template-columns:1fr 1.3fr auto;gap:6px;align-items:center;margin-top:6px}
+  .arow select{width:100%;padding:9px 6px;border:2px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;background:#fff}
 
   /* الشيت اللي بيطلع من تحت */
   .overlay{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -316,7 +319,8 @@
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbzFcwKdcUgZIy89A7rXOM02D9lR-LSqOeV_D4BtBJwtbETciv2f1Aqx3lpZYUf8Br0v/exec';
 const T_WORK='شغل', T_EXP='مصروف', T_TR='تسليم فلوس';
-const P_OWNER='المالك', P_DRIVER='السواق', P_CLIENT='العميل';
+const P_OWNER='المالك', P_DRIVER='السواق', P_CLIENT='العميل', BY_AUTO='تلقائي';
+const DAYS=['الحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
 const L_PAY='سداد', L_EXP='مصروف عام';
 const TR_D2O='من السواق للمالك', TR_O2D='من المالك للسواق';
 const PAY_METHODS=[['نقدي','💵'],['إنستا باي','📲'],['محفظة','👛']];
@@ -502,10 +506,10 @@ function itemHtml(e,canDel){
   if(e.type===T_WORK){sub='الفلوس مع '+nm(e.party);col='plus';if(e.bonus)amt=fmt(e.amount)+'<span class="bon">+'+fmt(e.bonus)+'</span>'}
   else if(e.type===T_EXP){ic='e';em='⛽';title=e.cat+(e.note?' · '+e.note:'');sub='دفعه '+nm(e.party);col='minus'}
   else if(e.type===T_TR){ic='t';em='🔁';title=e.party===TR_D2O?`${s.driver} سلّم لـ ${s.owner}`:`${s.owner} ادّى لـ ${s.driver}`;sub=[methodText(e.method),e.note].filter(Boolean).join(' · ')||'تسليم فلوس'}
-  const allowed=canDel&&(owner||e.by===P_DRIVER);
+  const allowed=canDel&&(owner||e.by===P_DRIVER||e.by===BY_AUTO);
   const who=e.by===P_DRIVER?s.driver:(e.by===P_OWNER?s.owner:'');
   return `<div class="item${allowed?' click':''}" ${allowed?`onclick="openEdit('${esc(e.id)}')"`:''}><div class="ic ${ic}">${em}</div><div class="tx"><b>${bd(title)}</b>
-    <small>${dateAr(e.date)} · ${bd(sub)}${who?' · سجّلها '+esc(who):''}${e.edited?'<span class="tag">✏️ اتعدّلت</span>':''}</small></div><div class="am ${col}">${amt}</div>
+    <small>${dateAr(e.date)} · ${bd(sub)}${who?' · سجّلها '+esc(who):''}${e.by===BY_AUTO?'<span class="tag auto">🤖 تلقائي</span>':''}${e.edited?'<span class="tag">✏️ اتعدّلت</span>':''}</small></div><div class="am ${col}">${amt}</div>
     ${e.photo?`<button class="cam" aria-label="صورة الوصل" onclick="event.stopPropagation();viewPhoto('${esc(e.id)}')">📷</button>`:''}
     ${allowed?`<button class="del" aria-label="تعديل" onclick="event.stopPropagation();openEdit('${esc(e.id)}')">✏️</button>`:''}</div>`;
 }
@@ -738,6 +742,7 @@ async function bioUnlock(auto){
 /* ---------- الإعدادات ---------- */
 function openSettings(){
   const s=S.st.settings;
+  if(isOwner()) S.auto=(s.auto||[]).map(a=>({day:Number(a.day),note:a.note}));
   if(isOwner()) S.quick=(s.quick||[]).map(q=>({note:q.note,amount:q.amount===''||q.amount==null?'':String(q.amount),party:q.party,bonus:Number(q.bonus)?String(q.bonus):''}));
   renderSettings();
   $('overlay').classList.remove('center');$('overlay').classList.remove('hidden');
@@ -778,14 +783,30 @@ function renderSettings(){
       <div style="display:flex;align-items:center;gap:6px;margin:4px 0 6px;font-size:13px;color:var(--muted)">+ إضافي لـ ${esc(s.driver)} بره القسمة:
       <input class="in" style="width:90px;padding:6px" type="number" inputmode="decimal" value="${esc(q.bonus||'')}" placeholder="0" oninput="S.quick[${i}].bonus=this.value"></div>`).join('');
   h+=`<button class="btn ghost" style="margin-top:10px" onclick="S.quick.push({note:'',amount:'',party:'${P_OWNER}'});renderSettings()">➕ ضيف اختيار</button></div>`;
+  const notes=S.quick.map(q=>q.note.trim()).filter(Boolean);
+  h+=`<div class="sec"><h4>🤖 النقلات التلقائية</h4>
+    <div class="hint">بتتسجل لوحدها في يومها بسعرها من الاختيار السريع. لو العربية ما راحتش، امسح النقلة من الأسبوع.</div>`;
+  h+=S.auto.map((a,i)=>`<div class="arow">
+      <select onchange="S.auto[${i}].day=Number(this.value)">${DAYS.map((d,k)=>`<option value="${k}" ${a.day===k?'selected':''}>${d}</option>`).join('')}</select>
+      <select onchange="S.auto[${i}].note=this.value">${(notes.indexOf(a.note)<0?[a.note]:[]).concat(notes).map(n=>`<option ${n===a.note?'selected':''}>${esc(n)}</option>`).join('')}</select>
+      <button class="del" aria-label="شيل" onclick="S.auto.splice(${i},1);renderSettings()">✕</button></div>`).join('')||'<div class="hint" style="margin-top:6px">مفيش نقلات تلقائية</div>';
+  h+=`<button class="btn ghost" style="margin-top:10px" onclick="addAuto()">➕ ضيف نقلة تلقائية</button></div>`;
   h+=`<div class="btns"><button class="btn primary" onclick="saveSettings()">حفظ الإعدادات</button><button class="btn ghost" onclick="closeOverlay()">إلغاء</button></div>`;
   $('sheet').innerHTML=h;
   Object.keys(keep).forEach(id=>{$(id).value=keep[id]});
+}
+function addAuto(){
+  const n=S.quick.map(q=>q.note.trim()).filter(Boolean);
+  S.auto.push({day:6,note:n[0]||''}); renderSettings();
 }
 async function saveSettings(){
   const s=S.st.settings, v=id=>$(id).value.trim();
   const d={quick:S.quick.map(q=>({note:q.note.trim(),amount:String(q.amount).trim(),party:q.party,bonus:String(q.bonus||'').trim()}))};
   if(d.quick.some(q=>!q.note)) return toast('فيه اختيار سريع من غير اسم، اكتبه أو شيله');
+  const qn=d.quick.map(q=>q.note);
+  d.auto=S.auto.map(a=>({day:a.day,note:String(a.note||'').trim()}));
+  const bad=d.auto.find(a=>qn.indexOf(a.note)<0);
+  if(bad) return toast(bad.note?`النقلة التلقائية «${bad.note}» مش موجودة في الاختيار السريع`:'اختار اسم النقلة التلقائية');
   if(v('pO1')||v('pO2')){
     if(v('pO1')!==v('pO2')) return toast('رقمك الجديد مش زي التأكيد، اكتبه تاني');
     if(!/^\d{4,8}$/.test(v('pO1'))) return toast('الرقم السري لازم يكون أرقام بس، من 4 لـ 8 أرقام');
